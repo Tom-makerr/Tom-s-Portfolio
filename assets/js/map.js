@@ -61,7 +61,7 @@ function start() {
 
   // texture douce de parcelles pour le dessus des terres (coordonnées en km)
   const fieldTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 260; i++) { const x = rand() * 512, y = rand() * 512, w = 20 + rand() * 70, h = 14 + rand() * 50, v = 200 + rand() * 55 | 0; g.save(); g.translate(x, y); g.rotate((rand() - .5) * .5);
+    for (let i = 0; i < 260; i++) { const x = rand() * 512, y = rand() * 512, w = 20 + rand() * 70, h = 14 + rand() * 50, v = 226 + rand() * 29 | 0; g.save(); g.translate(x, y); g.rotate((rand() - .5) * .5);
       g.fillStyle = `rgb(${v},${v},${v})`; for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) g.fillRect(dx - w / 2, dy - h / 2, w, h); g.restore(); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 14, 1 / 14); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
   M.fr.map = fieldTex;
@@ -133,9 +133,18 @@ function start() {
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(halo);
 
   // ---- bâti : Bordeaux et Orthez ----
+  // le décor se construit au fil du défilement : la hauteur de chaque instance suit un uniforme (ombres comprises)
+  const U = { uU: { value: 0 }, uGrowB: { value: 0 }, uGrowO: { value: 0 } };
+  function grow(mat, glsl, key) {
+    const patch = (sh) => { Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'uniform float uU, uGrowB, uGrowO;\nattribute float aU;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        `#include <begin_vertex>\n  vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;\n  float g = ${glsl};\n  transformed.y *= max(0.001, g);\n  transformed.xz *= mix(0.6, 1.0, clamp(g * 1.5, 0.0, 1.0));`); };
+    mat.onBeforeCompile = patch; mat.customProgramCacheKey = () => key;
+    const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dm.onBeforeCompile = patch; dm.customProgramCacheKey = () => key + 'd'; return dm;
+  }
   const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, .5, 0);
   const rSampNear = rSamp.filter((p, i) => i % 2 === 0);
-  function town(lat, lon, R, step, hMax, river, n0) {
+  function town(lat, lon, R, step, hMax, river, n0, mat, depth) {
     const [cx, cz] = P(lat, lon); const out = [];
     for (let gx = -R; gx <= R; gx += step) for (let gz = -R; gz <= R; gz += step) {
       const x = cx + gx + (rand() - .5) * step * .35, z = cz + gz + (rand() - .5) * step * .35, r = Math.hypot(x - cx, z - cz) / R;
@@ -145,12 +154,14 @@ function start() {
       const w = step * (.72 + rand() * .2), d = step * (.72 + rand() * .2), h = .04 + Math.pow(rand(), 2.4) * hMax * (1 - r * .7);
       out.push([x, z, w, d, h, (rand() - .5) * .06]);
     }
-    const im = new THREE.InstancedMesh(box, M.bld, out.length); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+    const geo = box.clone(); geo.setAttribute('aU', new THREE.InstancedBufferAttribute(new Float32Array(out.length), 1)); const im = new THREE.InstancedMesh(geo, mat, out.length); im.customDepthMaterial = depth; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
     out.forEach(([x, z, w, d, h, a], i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a + n0); m4.compose(new THREE.Vector3(x, Y, z), q, new THREE.Vector3(w, h, d)); im.setMatrixAt(i, m4); const k = .82 + rand() * .2; im.setColorAt(i, c.setRGB(k, k, k)); });
     im.castShadow = im.receiveShadow = true; scene.add(im); return out;
   }
-  town(44.842, -0.576, 3.9, .21, .36, gSamp, .12);
-  town(43.489, -0.770, 1.1, .17, .16, gvSamp, .3);
+  const [bx, bz] = P(...[44.857, -0.5725]), [ox, oz] = P(43.489, -0.770);
+  M.bldB = M.bld.clone(); M.bldO = M.bld.clone();
+  town(44.842, -0.576, 3.9, .21, .5, gSamp, .12, M.bldB, grow(M.bldB, `smoothstep(uGrowB, uGrowB - 1.4, distance(ip.xz, vec2(${bx.toFixed(2)}, ${bz.toFixed(2)})))`, 'b'));
+  town(43.489, -0.770, 1.1, .17, .28, gvSamp, .3, M.bldO, grow(M.bldO, `smoothstep(uGrowO, uGrowO - .7, distance(ip.xz, vec2(${ox.toFixed(2)}, ${oz.toFixed(2)})))`, 'o'));
   const put = (geo, mat, lat, lon, sx, sy, sz, y = Y, ry = 0) => { const [x, z] = P(lat, lon); const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
   // Bordeaux : quartier Mériadeck, tour Pey-Berland, miroir d'eau, pont de pierre, pont Chaban-Delmas
   [[44.8385, -0.5885, .9], [44.8378, -0.5905, .7], [44.8395, -0.5868, .62], [44.8368, -0.5872, .55]].forEach(([a, b, h]) => put(box, M.bld, a, b, .16, h, .16));
@@ -189,7 +200,9 @@ function start() {
     const la = 43.72 + rand() * .95, lo = -1.28 + rand() * 1.0; const [x, z] = P(la, lo);
     if (!inFR(x, z) || near(x, z, rSampNear, .5)) continue; pines.push([x, z]);
   }
-  { const im = new THREE.InstancedMesh(pineG, M.pine, pines.length); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+  { const aU = new Float32Array(pines.length); pines.forEach(([x, z], i) => { let b = 0, bd = 1e9; for (let j = 0; j < rSamp.length; j += 4) { const q = rSamp[j], d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < bd) { bd = d; b = j; } } aU[i] = b / RS; });
+    pineG.setAttribute('aU', new THREE.InstancedBufferAttribute(aU, 1));
+    const im = new THREE.InstancedMesh(pineG, M.pine, pines.length); im.customDepthMaterial = grow(M.pine, 'smoothstep(aU - 0.05, aU - 0.012, uU)', 'p'); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
     pines.forEach(([x, z], i) => { const s = .7 + rand() * .7; m4.compose(new THREE.Vector3(x, Y, z), q, new THREE.Vector3(s, s * (1 + rand() * .6), s)); im.setMatrixAt(i, m4); const k = .8 + rand() * .3; im.setColorAt(i, c.setRGB(k, k, k)); });
     im.castShadow = !mobile; im.receiveShadow = true; scene.add(im); }
   const hillG = new THREE.SphereGeometry(1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), hills = [];
@@ -209,43 +222,45 @@ function start() {
     const core = Math.sin(Math.PI * clamp(t * 1.15)) * (1 - Math.abs(off) / 34);
     peaks.push([x, z, gy, 2.2 + rand() * 5 + core * 5, 3 + rand() * 4, rand() * 6]);
   }
-  { const r = new THREE.InstancedMesh(rockG, M.rock, peaks.length), s = new THREE.InstancedMesh(snowG, M.snow, peaks.length); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  { const aU = new Float32Array(peaks.length).map(() => .7 + rand() * .24); rockG.setAttribute('aU', new THREE.InstancedBufferAttribute(aU, 1)); snowG.setAttribute('aU', new THREE.InstancedBufferAttribute(aU, 1));
+    const r = new THREE.InstancedMesh(rockG, M.rock, peaks.length), s = new THREE.InstancedMesh(snowG, M.snow, peaks.length);
+    r.customDepthMaterial = grow(M.rock, 'smoothstep(aU - 0.07, aU, uU)', 'r'); s.customDepthMaterial = grow(M.snow, 'smoothstep(aU - 0.07, aU, uU)', 'r'); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
     peaks.forEach(([x, z, y, h, w, a], i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a); m4.compose(new THREE.Vector3(x, y - .05, z), q, new THREE.Vector3(w, h, w * (.8 + (a % 1) * .4))); r.setMatrixAt(i, m4); s.setMatrixAt(i, m4); });
     r.castShadow = s.castShadow = !mobile; r.receiveShadow = true; scene.add(r, s); }
 
   // ---- étiquettes ----
   const LBL = [
-    { t: 'INSEEC MSc', at: STOP.msc, y: 1.55, d: [0, 26], k: 'pin' },
-    { t: 'IUT Bordeaux Bastide', at: STOP.but, y: 1.55, d: [0, 26], k: 'pin' },
-    { t: { fr: 'Lycée Gaston Fébus', en: 'Gaston Fébus High School' }, at: STOP.bac, y: 1.55, d: [0, 26], k: 'pin' },
-    { t: 'Garonne', at: [44.8485, -0.5662], y: .1, d: [0, 18], k: 'river' },
-    { t: { fr: 'Pont de pierre', en: 'Pont de pierre bridge' }, at: [44.8370, -0.5645], y: .1, d: [0, 14], k: 'sm' },
-    { t: 'Gave de Pau', at: [43.4825, -0.758], y: .1, d: [0, 18], k: 'river' },
-    { t: 'Pont-Vieux', at: [43.4862, -0.7790], y: .3, d: [0, 14], k: 'sm' },
-    { t: 'Bordeaux', at: [44.86, -0.60], y: .6, d: [22, 1e4], k: 'city' },
-    { t: 'Orthez', at: [43.50, -0.80], y: .6, d: [22, 1e4], k: 'city' },
-    { t: 'Mont-de-Marsan', at: [43.893, -0.50], y: .4, d: [40, 1e4], k: 'town' },
-    { t: 'Pau', at: [43.295, -0.37], y: .4, d: [40, 1e4], k: 'town' },
-    { t: 'Bayonne', at: [43.49, -1.475], y: .4, d: [55, 1e4], k: 'town' },
-    { t: 'Arcachon', at: [44.66, -1.17], y: .4, d: [55, 1e4], k: 'town' },
-    { t: { fr: 'Océan Atlantique', en: 'Atlantic Ocean' }, at: [44.45, -1.85], y: 0, d: [45, 1e4], k: 'area' },
-    { t: { fr: 'Forêt des Landes', en: 'Landes forest' }, at: [44.18, -0.95], y: 1, d: [45, 1e4], k: 'area' },
-    { t: { fr: 'Pyrénées', en: 'Pyrenees' }, at: [42.92, -0.35], y: 6, d: [45, 1e4], k: 'area' },
+    { t: 'INSEEC MSc', at: STOP.msc, y: 1.55, d: [0, 16], k: 'pin' },
+    { t: 'IUT Bordeaux Bastide', at: STOP.but, y: 1.55, d: [0, 16], k: 'pin' },
+    { t: { fr: 'Lycée Gaston Fébus', en: 'Gaston Fébus High School' }, at: STOP.bac, y: 1.55, d: [0, 16], k: 'pin' },
+    { t: 'Garonne', at: [44.8485, -0.5662], y: .1, d: [0, 12], k: 'river' },
+    { t: { fr: 'Pont de pierre', en: 'Pont de pierre bridge' }, at: [44.8370, -0.5645], y: .1, d: [0, 9], k: 'sm' },
+    { t: 'Gave de Pau', at: [43.4825, -0.758], y: .1, d: [0, 12], k: 'river' },
+    { t: 'Pont-Vieux', at: [43.4862, -0.7790], y: .3, d: [0, 9], k: 'sm' },
+    { t: 'Bordeaux', at: [44.86, -0.60], y: .6, d: [14, 1e4], k: 'city' },
+    { t: 'Orthez', at: [43.50, -0.80], y: .6, d: [14, 1e4], k: 'city' },
+    { t: 'Mont-de-Marsan', at: [43.893, -0.50], y: .4, d: [18, 1e4], k: 'town' },
+    { t: 'Pau', at: [43.295, -0.37], y: .4, d: [18, 1e4], k: 'town' },
+    { t: 'Bayonne', at: [43.49, -1.475], y: .4, d: [22, 1e4], k: 'town' },
+    { t: 'Arcachon', at: [44.66, -1.17], y: .4, d: [22, 1e4], k: 'town' },
+    { t: { fr: 'Océan Atlantique', en: 'Atlantic Ocean' }, at: [44.45, -1.85], y: 0, d: [20, 1e4], k: 'area' },
+    { t: { fr: 'Forêt des Landes', en: 'Landes forest' }, at: [44.18, -0.95], y: 1, d: [20, 1e4], k: 'area' },
+    { t: { fr: 'Pyrénées', en: 'Pyrenees' }, at: [42.92, -0.35], y: 6, d: [20, 1e4], k: 'area' },
   ].map((o) => { const el = document.createElement('span'); el.className = 'emap__lbl emap__lbl--' + o.k; lblBox.appendChild(el); const [x, z] = P(...o.at); o.v = new THREE.Vector3(x, Y + o.y, z); o.el = el; return o; });
   const setLang = () => { const L = document.documentElement.lang === 'en' ? 'en' : 'fr'; LBL.forEach((o) => { o.el.textContent = typeof o.t === 'string' ? o.t : o.t[L]; }); };
   setLang(); addEventListener('tl-lang', () => { setLang(); dirty = true; });
 
   // ---- thèmes ----
   const THEMES = {
-    dark: { bg: 0x0B0B10, sea: 0x0d1520, fr: 0x23262d, frSide: 0x30343d, es: 0x16181d, esSide: 0x1f2228, water: 0x2f6f96, coast: [0x8b93a1, .45], pine: 0x2d4a39, hill: 0x29302a,
-      rock: 0x3b3f49, snow: 0xe4e8ee, bld: 0x3f434c, stone: 0x6b6458, glassB: 0x9aa6b8, acc: 0xC7F24E, hemi: [0xdfe8f5, 0x1c2028, 1.1], sun: 2.1 },
-    light: { bg: 0xEEF0EA, sea: 0xc9dbe6, fr: 0xfbfaf5, frSide: 0xd9d8cf, es: 0xe6e5dd, esSide: 0xcfcec5, water: 0x7fb4d4, coast: [0x8e927f, .6], pine: 0x6f9257, hill: 0xdfe6cf,
-      rock: 0xbfbfb4, snow: 0xffffff, bld: 0xefe7d5, stone: 0xd8cbb0, glassB: 0x7d8ea3, acc: 0x3F6B12, hemi: [0xffffff, 0xb8bcae, 1.5], sun: 2.4 },
+    dark: { bg: 0x0B0B10, sea: 0x0d1520, fr: 0x23262d, frSide: 0x30343d, es: 0x16181d, esSide: 0x1f2228, water: 0x3c5566, coast: [0x8b93a1, .45], pine: 0x34383d, hill: 0x2a2d31,
+      rock: 0x3b3f49, snow: 0xe4e8ee, bld: 0x3f434c, stone: 0x6a6c71, glassB: 0x9aa6b8, acc: 0xf5f5f7, hemi: [0xdfe8f5, 0x1c2028, 1.1], sun: 2.1 },
+    light: { bg: 0xF5F5F7, sea: 0xd3d9df, fr: 0xffffff, frSide: 0xdcdce1, es: 0xebebef, esSide: 0xd2d2d7, water: 0xa3b4c2, coast: [0x8e8e93, .6], pine: 0xa9adb3, hill: 0xe4e4e8,
+      rock: 0xc3c4c9, snow: 0xffffff, bld: 0xf0f0f3, stone: 0xcfd0d4, glassB: 0x8a9099, acc: 0x1d1d1f, hemi: [0xffffff, 0xbcbec4, 1.5], sun: 2.4, sunC: 0xffffff },
   };
   function applyTheme() {
     const T = THEMES[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'];
     scene.background = new THREE.Color(T.bg); scene.fog.color.set(T.bg);
-    ['sea', 'fr', 'frSide', 'es', 'esSide', 'water', 'pine', 'hill', 'rock', 'snow', 'bld', 'stone', 'glassB'].forEach((k) => M[k].color.set(T[k]));
+    ['sea', 'fr', 'frSide', 'es', 'esSide', 'water', 'pine', 'hill', 'rock', 'snow', 'bld', 'stone', 'glassB'].forEach((k) => M[k].color.set(T[k])); M.bldB.color.set(T.bld); M.bldO.color.set(T.bld); sun.color.set(T.sunC || 0xfff1dc);
     M.coast.color.set(T.coast[0]); M.coast.opacity = T.coast[1];
     [M.acc, M.accSoft, M.ghost, M.line, M.ghostT].forEach((m) => m.color.set(T.acc)); halo.material.color.set(T.acc);
     hemi.color.set(T.hemi[0]); hemi.groundColor.set(T.hemi[1]); hemi.intensity = T.hemi[2]; sun.intensity = T.sun; dirty = true;
@@ -253,7 +268,7 @@ function start() {
   let dirty = true; applyTheme(); addEventListener('tl-theme', applyTheme);
 
   // ---- défilement -> trajet, caméra, cartes ----
-  let p = 0, pS = 0, inView = false, step = -1, last = performance.now(), T = 0;
+  let p = 0, pS = 0, k = 0, kS = 0, inView = false, step = -1, last = performance.now(), T = 0;
   const route01 = (q) => {
     if (q < .14) return 0;
     if (q < .30) return U_BUT * ss((q - .14) / .16);
@@ -261,12 +276,14 @@ function start() {
     if (q < .86) return lerp(U_BUT, 1, ss((q - .42) / .44));
     return 1;
   };
-  const read = () => { const r = sec.getBoundingClientRect(); const span = Math.max(1, r.height - innerHeight); p = clamp(-r.top / span); inView = r.top < innerHeight && r.bottom > 0;
-    window.__cityHold = r.top <= 1 && r.bottom >= innerHeight - 1; };
+  const read = () => { const r = sec.getBoundingClientRect(), vh = innerHeight; const span = Math.max(1, r.height - 2 * vh);
+    k = clamp(-r.top / vh); p = clamp((-r.top - vh) / span); inView = r.top < vh && r.bottom > 0;
+    window.__cityHold = k >= 1 && r.bottom >= vh - 1; };
   const size = () => { const w = pin.clientWidth, h = pin.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; if (w > 880) camera.setViewOffset(w, h, w * .1, 0, w, h); else camera.setViewOffset(w, h, 0, h * .12, w, h); camera.updateProjectionMatrix(); dirty = true; };
-  size(); addEventListener('resize', size, { passive: true }); addEventListener('scroll', read, { passive: true }); read(); pS = p;
+  size(); addEventListener('resize', size, { passive: true }); addEventListener('scroll', read, { passive: true }); read(); pS = p; kS = k;
   const tgt = new THREE.Vector3(), ahead = new THREE.Vector3(), camPos = new THREE.Vector3();
-  const DIR = new THREE.Vector3(mobile ? -.12 : -.32, 0, -1).normalize();
+  const fwd = new THREE.Vector3(0, 0, 1), fwdT = new THREE.Vector3(), back = new THREE.Vector3(), look = new THREE.Vector3(), behind = new THREE.Vector3(), sky = new THREE.Vector3();
+  const SOUTH = new THREE.Vector3(.15, 0, 1).normalize();
   const setStep = (i) => { if (i === step) return; step = i; cards.forEach((c, j) => c.classList.toggle('is-on', j === i)); dots.forEach((d, j) => { d.classList.toggle('is-on', j === i); d.classList.toggle('is-past', j < i); });
     beacons.forEach((b, j) => { b.g.userData.on = j === i; }); };
 
@@ -277,27 +294,37 @@ function start() {
     pS += (p - pS) * (reduce ? 1 : 1 - Math.pow(.86, dt * 60));
     const u = route01(pS);
     setStep(pS < .22 ? 0 : (pS < .8 ? 1 : 2));
-    // distance de la caméra : proche dans les villes, très haut pendant le voyage
-    const tv = clamp((pS - .42) / .44), D0 = mobile ? 11 : 8.5;
-    let D = pS < .42 ? D0 : (pS < .86 ? lerp(D0, mobile ? 12 : 10, ss(tv)) + (mobile ? 150 : 125) * Math.sin(Math.PI * ss(tv)) : (mobile ? 12 : 10));
-    route.getPointAt(u, tgt); route.getPointAt(Math.min(1, u + .004), ahead);
-    const tEnd = ss((pS - .8) / .2); const el = (pS < .42 ? .72 : lerp(.72, .34, ss(tv))) + .42 * Math.sin(Math.PI * ss(tv));
-    camPos.copy(tgt).addScaledVector(DIR, D * Math.cos(el)); camPos.y = tgt.y + D * Math.sin(el);
-    camera.position.copy(camPos); camera.lookAt(tgt.x, tgt.y + D * .08 * tEnd, tgt.z + D * (.12 + .5 * tEnd));
-    camera.near = Math.max(.02, D * .01); camera.far = D * 40 + 200; camera.updateProjectionMatrix();
-    scene.fog.near = D * 1.6; scene.fog.far = D * 9 + 40;
-    uR.value = D * .0021;
+    kS += (k - kS) * (reduce ? 1 : 1 - Math.pow(.84, dt * 60));
+    const intro = ss(kS); pin.style.opacity = clamp(kS * 1.5 - .1).toFixed(3); sec.classList.toggle('emap--in', kS > .72);
+    // caméra basse, en contre-plongée, qui suit le trajet de dos et tourne doucement au fil du défilement
+    const tv = clamp((pS - .42) / .44), tEnd = ss((pS - .82) / .18), D0 = mobile ? 7.5 : 5.6;
+    const D = pS < .42 ? D0 : (pS < .86 ? lerp(D0, mobile ? 8 : 6.5, ss(tv)) + (mobile ? 30 : 26) * Math.sin(Math.PI * ss(tv)) : (mobile ? 8 : 6.5));
+    route.getPointAt(u, tgt); route.getPointAt(Math.min(1, u + .014), ahead); route.getPointAt(Math.max(0, u - .006), behind);
+    fwdT.subVectors(ahead, behind).setY(0); if (fwdT.lengthSq() < 1e-6) fwdT.copy(fwd); fwdT.normalize().lerp(SOUTH, tEnd).normalize();
+    fwd.lerp(fwdT, 1 - Math.pow(.93, dt * 60)).normalize();
+    const az = .55 * Math.sin(pS * Math.PI * 3.2) - .35 * tEnd, el = lerp(.3, .17, tEnd) + .1 * Math.sin(Math.PI * ss(tv));
+    back.copy(fwd).negate().applyAxisAngle(THREE.Object3D.DEFAULT_UP, az);
+    camPos.copy(tgt).addScaledVector(back, D * Math.cos(el)); camPos.y = tgt.y + D * Math.sin(el);
+    look.copy(tgt).addScaledVector(fwd, D * (.35 + .5 * tEnd)); look.y = tgt.y + D * (.02 + .1 * tEnd);
+    // intro : on descend du ciel au-dessus de la Gironde jusqu'au quai de l'INSEEC
+    if (intro < 1) { sky.set(tgt.x - 18, tgt.y + 140, tgt.z - 70); camPos.lerpVectors(sky, camPos, intro); look.lerp(tgt, 1 - intro); }
+    camera.position.copy(camPos); camera.lookAt(look);
+    const Dc = camera.position.distanceTo(tgt);
+    U.uU.value = u; U.uGrowB.value = lerp(-.5, 7, ss((kS - .25) / .75)); U.uGrowO.value = 2.4 * ss(clamp((u - .9) / .08));
+    camera.near = Math.max(.02, Dc * .006); camera.far = Dc * 60 + 400; camera.updateProjectionMatrix();
+    scene.fog.near = Dc * 2.2; scene.fog.far = Dc * 16 + 70;
+    uR.value = Dc * .0021;
     // tracé : on dessine jusqu'à la position courante
     const segs = Math.floor(u * TS); rGeo2.setDrawRange(0, segs * RAD * 6);
     head.position.copy(tgt); head.scale.setScalar(uR.value * 2.6); halo.position.copy(tgt); halo.scale.setScalar(uR.value * 22 * (1 + .12 * Math.sin(T * 4)));
     beacons.forEach((b) => { const on = b.g.userData.on; const s = 1 + ((T * .9) % 1) * (on ? .9 : .3); b.ring.scale.setScalar(s); b.ring.material = on ? M.acc : M.accSoft;
       b.beam.scale.y = on ? 1 : .6; b.beam.position.y = .7 * b.beam.scale.y; b.dot.position.y = 1.4 * b.beam.scale.y; });
-    sun.position.copy(tgt).add(new THREE.Vector3(-D * .9, D * 1.6, -D * .5)); sun.target.position.copy(tgt);
-    if (sun.castShadow) { const c = sun.shadow.camera, S = D * 1.4; c.left = -S; c.right = S; c.top = S; c.bottom = -S; c.near = .1; c.far = D * 6; c.updateProjectionMatrix(); }
+    sun.position.copy(tgt).add(new THREE.Vector3(-D * 1.2, D * 1.5, D * .9)); sun.target.position.copy(tgt).addScaledVector(fwd, D * .6);
+    if (sun.castShadow) { const c = sun.shadow.camera, S = D * 2.2; c.left = -S; c.right = S; c.top = S; c.bottom = -S; c.near = .1; c.far = D * 8; c.updateProjectionMatrix(); }
     renderer.render(scene, camera);
     // étiquettes projetées
     const w = pin.clientWidth, h = pin.clientHeight, v = new THREE.Vector3();
-    LBL.forEach((o) => { v.copy(o.v).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; const a = vis ? clamp((D - o.d[0] + 2) / 4) * clamp((o.d[1] - D) / 6) : 0;
+    LBL.forEach((o) => { v.copy(o.v).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; const far = o.k === 'pin' ? 14 : (o.k === 'river' || o.k === 'sm' ? 9 : 1e9), dd = camera.position.distanceTo(o.v); const a = vis ? clamp((Dc - o.d[0] + 2) / 4) * clamp((o.d[1] - Dc) / 6) * clamp((far - dd) / 3) : 0;
       o.el.style.opacity = a.toFixed(2); if (a > 0) o.el.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px) translate(-50%, -100%)`; });
   }
   requestAnimationFrame(frame);

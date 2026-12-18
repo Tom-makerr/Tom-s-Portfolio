@@ -14,7 +14,7 @@
   }
   function setTheme(t, save) {
     root.dataset.theme = t === 'light' ? 'light' : 'dark';
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'light' ? '#f7f6ef' : '#0a0b0c';
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'light' ? '#f5f5f7' : '#0a0b0c';
     if (save) try { localStorage.setItem('tl-theme', root.dataset.theme); } catch (e) {}
     dispatchEvent(new Event('tl-theme'));
   }

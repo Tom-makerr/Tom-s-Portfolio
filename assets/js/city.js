@@ -158,14 +158,14 @@ async function start() {
   }
   // thème clair : fond ivoire, ville teintée de vert (comme l'ancien site), objets lumineux en vert
   model.traverse((o) => { if (o.isMesh && o.material && o.material.color) { if (!o.material.userData.c0) o.material.userData.c0 = o.material.color.clone(); } });
-  const IVORY = new THREE.Color(0xF7F6EF), GREEN = new THREE.Color(0x3F6B12);
+  const IVORY = new THREE.Color(0xF5F5F7), GREEN = new THREE.Color(0xd2d4d9);
   function applyTheme() {
     const light = document.documentElement.dataset.theme === 'light';
     scene.background = light ? IVORY : bg; scene.fog.color.copy(light ? IVORY : bg);
-    model.traverse((o) => { const m = o.isMesh && o.material; if (m && m.userData.c0) { m.color.copy(m.userData.c0); if (light) m.color.lerp(GREEN, .55); } });
-    glows.forEach((m) => m.color.set(light ? (m.userData.c0 === 0xffffff ? 0x3F6B12 : 0x8bb33a) : m.userData.c0));
-    edgeMat.color.set(light ? 0x2f520c : 0xffffff);
-    glasses.forEach((m) => m.color.set(light ? 0xf4f6ee : 0x1a1d24));
+    model.traverse((o) => { const m = o.isMesh && o.material; if (m && m.userData.c0) { m.color.copy(m.userData.c0); if (light) m.color.lerp(GREEN, .45); } });
+    glows.forEach((m) => m.color.set(light ? (m.userData.c0 === 0xffffff ? 0x1d1d1f : 0x6e6e73) : m.userData.c0));
+    edgeMat.color.set(light ? 0x1d1d1f : 0xffffff);
+    glasses.forEach((m) => m.color.set(light ? 0xf5f5f7 : 0x1a1d24));
   }
   const builders = { flux: makeFlux, colis: makeBoxes, data: makeChart, lean: makeCycle };
   const anchors = [...document.querySelectorAll('[data-obj]')];

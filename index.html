@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tom Labourdette — Supply Chain &amp; Logistique</title>
 <meta name="description" content="Tom Labourdette, diplômé du MSc Achats &amp; Supply Chain (INSEEC Bordeaux), trois ans d'alternance chez La Poste. Disponible en VIE, CDD ou CDI.">
-<meta name="claude:search" content="Portfolio personnel sombre au défilement cinématique : un symbole en verre 3D flotte au-dessus de Toronto la nuit, puis compétences, chiffres clés, formation, parcours, projets et formulaire de contact. Style page produit premium noir et argent.">
+<meta name="claude:search" content="Portfolio personnel sombre au défilement cinématique : la caméra survole Toronto en 3D au niveau des rues, avec des objets 3D animés par chapitre, puis compétences, chiffres clés, formation, parcours, projets et formulaire de contact. Style page produit premium noir et argent.">
 <meta name="theme-color" content="#0a0b0c">
 <link rel="icon" href="assets/img/marque-symbole.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/film/f1.jpg" as="image">
+<script type="importmap">{"imports":{"three":"./assets/js/vendor/three.module.min.js"}}</script>
+<link rel="preload" href="toronto.glb" as="fetch" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/studio.css">
@@ -17,11 +18,12 @@
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<div class="city" data-city="toronto.glb" aria-hidden="true"><canvas></canvas><div class="city__veil"></div><div class="city__load"><i></i><span data-city-txt>Toronto 3D</span></div></div>
 <a class="sr" href="#contenu">Aller au contenu</a>
 <div class="prog" aria-hidden="true"></div>
 
 <header class="hdr" id="hdr">
-  <a class="brand" href="#" aria-label="Tom Labourdette, accueil"><img src="assets/img/marque-bloc.svg" alt="Tom Labourdette" width="190" height="11"></a>
+  <a class="brand brand--txt" href="#" aria-label="Tom Labourdette, accueil">Tom Labourdette</a>
   <nav aria-label="Chapitres du film">
     <ul class="chap" data-scrub-nav>
       <li><button class="lab" type="button">Tom</button></li><li><button class="lab" type="button">Supply Chain</button></li><li><button class="lab" type="button">Achats</button></li><li><button class="lab" type="button">Data</button></li><li><button class="lab" type="button">Lean</button></li>
@@ -42,11 +44,11 @@
 <main id="contenu">
 <section class="film" id="film" aria-label="Tom Labourdette, présentation">
   <div class="film__stage" aria-hidden="true">
-    <div class="film__layer" data-scrub-layer><img src="assets/img/film/f1.jpg" data-end="assets/img/film/A.jpg" alt="" fetchpriority="high"></div>
-    <div class="film__layer" data-scrub-layer><img src="assets/img/film/f2.jpg" data-end="assets/img/film/C2.jpg" alt="" loading="lazy"></div>
-    <div class="film__layer" data-scrub-layer><img src="assets/img/film/f3.jpg" data-end="assets/img/film/G2.jpg" alt="" loading="lazy"></div>
-    <div class="film__layer" data-scrub-layer><img src="assets/img/film/f4.jpg" data-end="assets/img/film/D2.jpg" alt="" loading="lazy"></div>
-    <div class="film__layer" data-scrub-layer><img src="assets/img/film/f5.jpg" data-end="assets/img/film/E.jpg" alt="" loading="lazy"></div>
+    <div class="film__layer" data-scrub-layer></div>
+    <div class="film__layer" data-scrub-layer></div>
+    <div class="film__layer" data-scrub-layer></div>
+    <div class="film__layer" data-scrub-layer></div>
+    <div class="film__layer" data-scrub-layer></div>
     <div class="film__veil"></div>
     <div class="film__grain"></div>
   </div>
@@ -57,7 +59,7 @@
         <div class="hero" data-copy>
           <div class="hero__bl">
             <span class="tag lab" data-fixe><span>Supply Chain · Orthez (64)</span></span>
-            <h1 class="d1" data-lines><span class="ln"><span>Des flux logistiques</span></span><span class="ln"><span>plus fluides, plus traçables.</span></span></h1>
+            <h1 class="d1" data-lines><span class="ln"><span>Des flux logistiques</span></span><span class="ln"><span>fluides et traçables.</span></span></h1>
             <p class="hero__sub" data-fade>Tom Labourdette, diplômé du MSc Achats &amp; Supply Chain de l'INSEEC Bordeaux, trois ans d'alternance chez La Poste. Disponible dès maintenant en VIE, CDD ou CDI.</p>
             <div class="hero__cta" data-fade>
               <a class="btn" href="#contact" data-type>Me contacter <span class="arw" aria-hidden="true"><i>→</i><i>→</i></span></a>
@@ -68,7 +70,7 @@
       </div>
     </div>
 
-    <div class="band" data-scrub-band style="height:190vh">
+    <div class="band" data-scrub-band data-obj="flux" style="height:190vh">
       <div class="band__pin">
         <div class="cap" data-copy>
           <div class="cap__k cap__k--ico"><span class="cap__ico" role="img" aria-label="Supply Chain"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 22h17V9H4z"/><path d="M21 13h4.5l2.5 4v5h-7"/><circle cx="9" cy="23.5" r="2"/><circle cx="24" cy="23.5" r="2"/></svg></span></div>
@@ -79,7 +81,7 @@
       </div>
     </div>
 
-    <div class="band" data-scrub-band style="height:190vh">
+    <div class="band" data-scrub-band data-obj="colis" style="height:190vh">
       <div class="band__pin">
         <div class="cap" data-copy>
           <div class="cap__k cap__k--ico"><span class="cap__ico" role="img" aria-label="Achats"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 10h20M6 16h14M6 22h9"/><path d="M22 20l3 3 4-6"/></svg></span></div>
@@ -90,7 +92,7 @@
       </div>
     </div>
 
-    <div class="band" data-scrub-band style="height:190vh">
+    <div class="band" data-scrub-band data-obj="data" style="height:190vh">
       <div class="band__pin">
         <div class="cap" data-copy>
           <div class="cap__k cap__k--ico"><span class="cap__ico" role="img" aria-label="Data"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 27V5M5 27h22"/><path d="M10 22v-6M15 22V10M20 22v-9M25 22V7"/></svg></span></div>
@@ -101,7 +103,7 @@
       </div>
     </div>
 
-    <div class="band" data-scrub-band style="height:170vh">
+    <div class="band" data-scrub-band data-obj="lean" style="height:170vh">
       <div class="band__pin">
         <div class="cap" data-copy>
           <div class="cap__k cap__k--ico"><span class="cap__ico" role="img" aria-label="Lean"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter"><circle cx="16" cy="16" r="10"/><path d="M16 6v4M16 22v4M6 16h4M22 16h4"/><circle cx="16" cy="16" r="3"/></svg></span></div>
@@ -155,15 +157,14 @@
   </div>
 </section>
 
-<section class="sec method" id="formation" aria-labelledby="t-method">
-  <div class="wrap">
-    <div class="head head--c">
+<section class="sec scol" id="formation" aria-labelledby="t-method">
+  <div class="wrap scol__in">
+    <div class="head scol__head">
       <span class="tag lab"><span>Formation</span></span>
-      <h2 class="d2" id="t-method" data-lines><span class="ln"><span>Six ans pour apprendre</span></span><span class="ln"><span>la chaîne logistique.</span></span></h2>
-      <p class="p" data-fade>Du marketing au Master Achats &amp; Supply Chain, toujours avec un pied sur le terrain.</p>
+      <h2 class="d2" id="t-method" data-lines><span class="ln"><span>Mon parcours</span></span><span class="ln"><span>scolaire.</span></span></h2>
+      <p class="p" data-fade>Du plus récent au plus ancien : du Master Achats &amp; Supply Chain jusqu'au Bac STMG.</p>
     </div>
-    <div class="frise" aria-hidden="true"><i></i></div>
-    <div class="steps steps--txt" data-steps><article class="step glass-c"><span class="step__n num">01</span><h3 class="d4">Bac STMG</h3><p class="p">Spécialité Marketing, lycée Gaston Fébus, Orthez (64).</p><div class="step__dur lab"><span>Diplômé</span><b class="num">2020 — 2021</b></div></article><article class="step glass-c"><span class="step__n num">02</span><h3 class="d4">BUT Management, Logistique &amp; Transport</h3><p class="p">Université de Bordeaux, IUT Bordeaux Bastide (33).</p><div class="step__dur lab"><span>Diplômé</span><b class="num">2021 — 2024</b></div></article><article class="step glass-c"><span class="step__n num">03</span><h3 class="d4">MSc Achats &amp; Supply Chain</h3><p class="p">INSEEC MSc Business School, Bordeaux (33), en alternance.</p><div class="step__dur lab"><span>Diplômé</span><b class="num">2024 — 2026</b></div></article></div>
+    <ol class="ecs" data-ecs><span class="ecs__line" aria-hidden="true"><i></i></span><li class="ec" data-rise><span class="ec__dot" aria-hidden="true"></span><article class="ec__c glass-c"><div class="ec__top"><span class="lab">2024 — 2026</span><span class="ec__k">Master</span></div><h3 class="d3">MSc Achats &amp; Supply Chain</h3><p class="p">INSEEC MSc Business School, Bordeaux (33). Deux ans en alternance chez La Poste, 14,52/20 de moyenne en M2.</p><span class="lab ec__s">Bac +5 · Diplômé</span></article></li><li class="ec" data-rise><span class="ec__dot" aria-hidden="true"></span><article class="ec__c glass-c"><div class="ec__top"><span class="lab">2021 — 2024</span><span class="ec__k">BUT</span></div><h3 class="d3">BUT Management, Logistique &amp; Transport</h3><p class="p">Université de Bordeaux, IUT Bordeaux Bastide (33). Flux physiques et d'information, pilotage de la performance.</p><span class="lab ec__s">Bac +3 · Diplômé</span></article></li><li class="ec" data-rise><span class="ec__dot" aria-hidden="true"></span><article class="ec__c glass-c"><div class="ec__top"><span class="lab">2020 — 2021</span><span class="ec__k">Bac</span></div><h3 class="d3">Bac STMG, spécialité Marketing</h3><p class="p">Lycée Gaston Fébus, Orthez (64).</p><span class="lab ec__s">Diplômé</span></article></li></ol>
   </div>
 </section>
 
@@ -213,7 +214,6 @@
 </section>
 
 <section class="cta cta--brief" id="contact" aria-labelledby="t-cta">
-  <div class="cta__bg" aria-hidden="true"><img src="assets/img/montagne.jpg" alt="" loading="lazy" data-par-img></div>
   <div class="cta__in">
     <div class="brief__intro">
       <span class="tag lab"><span>Contact</span></span>
@@ -250,13 +250,12 @@
 <footer class="ft ft--min">
   <div class="ftm">
     <div class="ftm__brand">
-      <img class="ft__logo" src="assets/img/marque-bloc.svg" alt="Tom Labourdette" style="height:13px;width:auto">
+      <span class="brand--txt">Tom Labourdette</span>
       <p class="p">Supply Chain &amp; Logistique, basé à Orthez (64).</p>
     </div>
     <nav class="ftm__nav" aria-label="Pied de page"><a href="#film">Accueil</a><a href="#competences">Compétences</a><a href="#parcours">Parcours</a><a href="#projets">Projets</a><a href="https://tom-makerr.github.io/Tom-s-Portfolio/CV-FR-Tom-Labourdette.pdf" target="_blank" rel="noopener">CV</a><a href="https://www.linkedin.com/in/tom-labourdette-236416235/" target="_blank" rel="noopener">LinkedIn</a></nav>
     <div class="ftm__c"><a class="ftm__mail" href="mailto:tomlabourdette@gmail.com">tomlabourdette@gmail.com</a><span class="p num">+33&nbsp;6&nbsp;03&nbsp;23&nbsp;48&nbsp;79 · Orthez</span></div>
   </div>
-  <div class="ft__glass" data-glass aria-label="Le symbole TL en verre, faites-le tourner"><span class="lab">Faites-le tourner</span></div>
   <img class="ft__name" src="assets/img/marque-logotype.svg" alt="" aria-hidden="true">
   <p class="ft__credit">Maquette 3D de Toronto : « Toronto, Ontario, Canada » par jack.simmons, <a href="https://sketchfab.com/3d-models/toronto-ontario-canada-4213466397b749bab17c990ae063f347" target="_blank" rel="noopener">Sketchfab</a>, licence CC BY 4.0.</p>
   <div class="ft__bot lab"><span>© 2026 Tom Labourdette</span><a href="https://tom-makerr.github.io/Tom-s-Portfolio/CV-FR-Tom-Labourdette.pdf" target="_blank" rel="noopener">CV en PDF</a><span>Portfolio</span></div>
@@ -271,6 +270,6 @@
 <script src="assets/js/site.js"></script>
 <script src="assets/js/studio.js"></script>
 <script src="assets/js/tom.js"></script>
-<script type="module" src="assets/js/glass.js"></script>
+<script type="module" src="assets/js/city.js"></script>
 </body>
 </html>

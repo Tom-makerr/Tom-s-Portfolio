@@ -28,6 +28,13 @@
       c.addEventListener('pointerleave', () => { c.style.transform = ''; });
     });
   }
+  // ligne du parcours scolaire, tracée par le défilement
+  const el = document.querySelector('.ecs__line i'), ecs = document.querySelector('[data-ecs]');
+  if (el && ecs) {
+    if (reduce) el.style.transform = 'scaleY(1)';
+    else { const upd = () => { const r = ecs.getBoundingClientRect(); const k = Math.min(1, Math.max(0, (innerHeight * .8 - r.top) / r.height)); el.style.transform = `scaleY(${k})`; };
+      addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd(); }
+  }
   // frise de la formation, tracée par le défilement
   const fr = document.querySelector('.frise i');
   if (fr && window.gsap && window.ScrollTrigger && !reduce) {

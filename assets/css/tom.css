@@ -7,7 +7,7 @@
 }
 body { font-family: var(--f); letter-spacing: -.011em; font-feature-settings: "ss01", "cv11"; }
 .d1, .d2, .d3, .d4, .cap__data .n, .step__n, .fig .n, .qa button, .pj .d4, .svc-i .d4 { font-stretch: 100%; }
-.d1 { font-weight: 650; letter-spacing: -.035em; line-height: 1.04; font-size: clamp(38px, 5vw, 78px); }
+.d1 { font-weight: 650; letter-spacing: -.035em; line-height: 1.04; font-size: clamp(36px, 4.4vw, 68px); }
 .d2 { font-weight: 640; letter-spacing: -.032em; line-height: 1.05; }
 .d3 { font-weight: 600; letter-spacing: -.025em; }
 .d4 { font-weight: 600; letter-spacing: -.018em; }
@@ -102,3 +102,45 @@ body.past-film .hdr { background: rgba(10, 11, 13, .72); }
   .kpi__i { min-height: 170px; padding: 26px 22px; }
 }
 @media (max-width: 560px) { .pj-grid, .kv { grid-template-columns: minmax(0, 1fr); } .kpi__g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .kpi__n { font-size: 48px; } }
+
+/* ===== Fond Toronto 3D sur tout le site ===== */
+html, body { background: #0B0B10; }
+.city { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.city canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
+.city.is-on canvas { opacity: 1; }
+.city__veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 11, 16, .62), rgba(11, 11, 16, .38) 42%, rgba(11, 11, 16, .72));
+  transition: background .8s ease; }
+body.past-film .city__veil { background: linear-gradient(180deg, rgba(11, 11, 16, .72), rgba(11, 11, 16, .56) 42%, rgba(11, 11, 16, .78)); }
+.city__load { position: absolute; left: 22px; bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: #8e8e9c; }
+.city__load i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: cityp 1.4s ease-in-out infinite; }
+@keyframes cityp { 50% { opacity: .25; } }
+.film__stage { display: none; }
+.film, .sec, .cta, .ft, .clients { background: transparent !important; }
+.film__bands, main, .ft { position: relative; z-index: 2; }
+.ft { background: linear-gradient(180deg, rgba(6, 7, 9, 0), rgba(6, 7, 9, .85) 30%) !important; }
+.hero, .cap { text-shadow: 0 2px 30px rgba(0, 0, 0, .45); }
+.brand--txt { font-size: 17px; font-weight: 600; letter-spacing: -.02em; color: #f5f5f7; text-decoration: none; }
+.ft .brand--txt { display: block; margin-bottom: 10px; }
+.svc-grid .svc-i, .kpi__i, .pj, .kv > div, .brief { background: rgba(20, 22, 28, .52); }
+
+/* ===== Mon parcours scolaire : cartes du plus récent au plus ancien ===== */
+.scol__in { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+.scol__head { position: sticky; top: 120px; margin: 0; }
+.ecs { position: relative; list-style: none; margin: 0; padding: 0 0 0 44px; display: grid; gap: 22px; }
+.ecs__line { position: absolute; left: 11px; top: 10px; bottom: 10px; width: 2px; background: rgba(255, 255, 255, .1); border-radius: 2px; overflow: hidden; }
+.ecs__line i { position: absolute; inset: 0; transform-origin: top; transform: scaleY(0); background: linear-gradient(180deg, #fff, #8e9299); }
+.ec { position: relative; }
+.ec__dot { position: absolute; left: -40px; top: 34px; width: 16px; height: 16px; border-radius: 50%; background: #0B0B10; box-shadow: 0 0 0 2px #fff, 0 0 18px rgba(255, 255, 255, .35); }
+.ec__c { padding: 30px 32px 28px; }
+.ec__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+.ec__k { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 980px; background: rgba(255, 255, 255, .1); color: #f5f5f7; }
+.ec .d3 { margin-bottom: 12px; }
+.ec__s { display: block; margin-top: 18px; color: #d6d8dc; }
+@media (max-width: 860px) {
+  .scol__in { grid-template-columns: minmax(0, 1fr); }
+  .scol__head { position: static; }
+  .ecs { padding-left: 34px; }
+  .ec__dot { left: -31px; }
+  .ec__c { padding: 24px 22px; }
+}
+.city__load[hidden] { display: none; }

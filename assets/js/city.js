@@ -41,8 +41,17 @@ async function start() {
   draco.setDecoderPath(new URL('./vendor/draco/', import.meta.url).href);
   draco.setDecoderConfig({ type: 'js' });
   const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
-  const gltf = await new Promise((res, rej) => loader.load(wrap.dataset.city, res,
-    (e) => { if (loaderTxt) loaderTxt.textContent = 'Toronto 3D · ' + (e.total ? Math.round(e.loaded / e.total * 100) + ' %' : Math.round(e.loaded / 1048576) + ' Mo'); }, rej));
+  let gltf;
+  try {
+    gltf = await new Promise((res, rej) => loader.load(wrap.dataset.city, res,
+      (e) => { if (loaderTxt) loaderTxt.textContent = 'Toronto 3D · ' + (e.total ? Math.round(e.loaded / e.total * 100) + ' %' : Math.round(e.loaded / 1048576) + ' Mo'); }, rej));
+  } catch (err) {
+    // repli pour les hébergeurs qui ne servent pas les .glb : la même maquette encodée en base64 dans un .txt
+    if (!wrap.dataset.cityTxt) throw err;
+    const b64 = (await (await fetch(wrap.dataset.cityTxt)).text()).trim();
+    const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    gltf = await new Promise((res, rej) => loader.parse(bin.buffer, '', res, rej));
+  }
   const model = gltf.scene;
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());

@@ -1,0 +1,31 @@
+/* Ajustements propres au portfolio de Tom Labourdette (par-dessus site.css et studio.css). */
+.brand img, .brand svg { width: auto; height: 11px; }
+/* Formation : étapes sans image */
+.steps--txt .step { min-height: 260px; }
+/* Parcours : expérience en accordéon */
+.xp { display: flex; flex-direction: column; gap: 8px; }
+.xp__m { color: var(--tx-2); font-size: 11.5px; letter-spacing: .06em; }
+.xp__l { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 8px; }
+.xp__l li::marker { color: var(--tx-3); }
+/* Projets : cartes texte, liens vers les documents */
+.pj-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.pj { display: flex; flex-direction: column; min-height: 250px; padding: 28px 26px 30px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background .4s var(--ease); }
+.pj:hover { background: rgba(236, 239, 242, .03); }
+.pj__t { color: var(--tx-2); }
+.pj__t .num { color: var(--tx); margin-right: 6px; }
+.pj .d4 { margin: 34px 0 10px; font-size: 19px; }
+.pj .p { font-size: 14.5px; line-height: 1.5; }
+.pj__l { margin-top: auto; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+/* Au-delà du CV */
+.extra__in { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: start; }
+.kv { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); }
+.kv > div { padding: 20px 0 22px; border-bottom: 1px solid var(--line); padding-right: 24px; }
+.kv dt { color: var(--tx-2); margin-bottom: 8px; }
+.kv dd { margin: 0; font-size: 16px; line-height: 1.45; color: var(--tx); }
+@media (max-width: 1100px) { .pj-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 860px) {
+  .extra__in { grid-template-columns: 1fr; gap: 32px; }
+  .pj { min-height: 0; padding: 24px 20px 26px; }
+  .pj .d4 { margin-top: 24px; }
+}
+@media (max-width: 560px) { .pj-grid, .kv { grid-template-columns: 1fr; } }

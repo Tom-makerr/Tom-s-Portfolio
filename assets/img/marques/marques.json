@@ -1,0 +1,42 @@
+[
+ {
+  "slug": "la-poste",
+  "nom": "La Poste",
+  "h": 1.08
+ },
+ {
+  "slug": "inseec",
+  "nom": "Inseec Msc",
+  "h": 1.029
+ },
+ {
+  "slug": "candia",
+  "nom": "Candia",
+  "h": 1.08
+ },
+ {
+  "slug": "iut-bordeaux",
+  "nom": "Iut Bordeaux",
+  "h": 1.08
+ },
+ {
+  "slug": "7-shapes",
+  "nom": "7-Shapes",
+  "h": 1.029
+ },
+ {
+  "slug": "datascientest",
+  "nom": "Datascientest",
+  "h": 1.08
+ },
+ {
+  "slug": "capfun",
+  "nom": "Cap'Fun",
+  "h": 1.08
+ },
+ {
+  "slug": "k-diamond-k",
+  "nom": "K-Diamond-K Ranch",
+  "h": 1.08
+ }
+]

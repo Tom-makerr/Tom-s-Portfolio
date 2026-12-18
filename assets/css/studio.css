@@ -1,0 +1,176 @@
+/* Styles propres à la page par défaut index.html (chargés après site.css). La page variante-agence.html n'en dépend pas. */
+
+/* — Sur-titres : numéro de section, filet qui se trace, libellé (au lieu de la pastille grise) — */
+body { counter-reset: eb; }
+.sec .tag, .cta .tag { counter-increment: eb; }
+.tag { height: auto; padding: 0; overflow: visible; gap: 14px; }
+.tag::before { content: counter(eb, decimal-leading-zero); position: static; inset: auto; width: auto; background: none; transform: none !important;
+  font-variant-numeric: tabular-nums; color: var(--tx-3); letter-spacing: .12em; order: 0; }
+.tag::after { content: ""; position: static; width: 44px; height: 1px; background: var(--line-2); order: 1; transform-origin: left; transition: transform .9s var(--ease) .1s; }
+.tag span { order: 2; color: var(--tx); }
+.js .tag:not(.is-in)::after { transform: scaleX(0); }
+.head--c .tag::after, .cta .tag::after { width: 32px; }
+/* héros : pas de numéro, un filet puis le libellé */
+.hero .tag::before { content: none; }
+.hero .tag { gap: 16px; }
+.hero .tag::after { order: 0; width: 56px; }
+
+/* — Slides du film : une icône à la place du sur-titre — */
+.cap__k--ico { margin-bottom: 26px; }
+.cap__k--ico::before { content: none; }
+.cap__ico { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--line-2); border-radius: 4px; color: var(--tx);
+  background: rgba(10, 11, 12, .28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.cap__ico svg { width: 26px; height: 26px; }
+
+/* — Marques : carrousel continu, logos blancs alignés sur leur ligne de base — */
+.clients--luxe { padding-bottom: clamp(80px, 9vw, 130px); }
+.clients--luxe .clients__top { margin-bottom: clamp(44px, 5vw, 64px); }
+.marq { position: relative; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.marq__row { display: flex; align-items: flex-end; gap: clamp(64px, 7vw, 112px); width: max-content; padding: 6px 0; animation: marq 48s linear infinite; }
+.marq__row img { --cap: 21px; height: calc(var(--cap) * var(--h, 1)); width: auto; opacity: .78; transition: opacity .4s; }
+.marq__row img:hover { opacity: 1; }
+@keyframes marq { to { transform: translate3d(-50%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .marq__row { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } }
+
+/* — Projets : grille bento de photos de tournage — */
+.projets .plans__top { align-items: end; }
+.projets .plans__top > .p { max-width: 26em; }
+.bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(220px, 21vw, 310px); gap: 12px; }
+.bento__i { position: relative; overflow: hidden; border-radius: 6px; background: var(--surf); isolation: isolate; }
+.bento__i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 1.4s var(--ease); }
+.bento__i:hover img { transform: scale(1.06); }
+.bento__i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 7, 8, 0) 46%, rgba(6, 7, 8, .82) 100%); z-index: 1; }
+.bento__c { position: absolute; left: 22px; right: 22px; bottom: 20px; z-index: 2; display: grid; gap: 6px; }
+.bento__c .lab { color: #b7bcc1; }
+.bento__c .d4 { margin: 0; }
+.bento__f { position: absolute; top: 18px; right: 20px; z-index: 2; color: #d4d7db; }
+.bento__i--a { grid-column: 1 / 3; grid-row: 1 / 3; }
+.bento__i--b { grid-column: 3 / 5; grid-row: 1; }
+.bento__i--c { grid-column: 3; grid-row: 2; }
+.bento__i--d { grid-column: 4; grid-row: 2; }
+.bento__i--e { grid-column: 1; grid-row: 3; }
+.bento__i--f { grid-column: 2 / 5; grid-row: 3; }
+.bento__i--a .d4 { font-size: clamp(26px, 2.4vw, 36px); }
+
+/* — Contact : brief en deux colonnes, panneau de verre dépoli — */
+.cta--brief { align-items: center; padding-bottom: clamp(80px, 10vh, 120px); }
+.cta--brief .cta__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(40px, 6vw, 96px); align-items: center; justify-items: stretch;
+  text-align: left; max-width: var(--max); width: 100%; }
+.brief__intro { display: grid; gap: 24px; justify-items: start; }
+.cta--brief .d1 { font-size: clamp(40px, 4.6vw, 70px); }
+.brief__list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; }
+.brief__list li { display: flex; align-items: center; gap: 14px; color: #cfd3d7; font-size: 15.5px; }
+.brief__list svg { width: 20px; height: 20px; flex: none; color: var(--tx); }
+.brief { display: grid; gap: 22px; padding: clamp(24px, 3vw, 36px); background: rgba(12, 13, 15, .58); -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2), 0 30px 80px rgba(0, 0, 0, .35); }
+.brief fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
+.brief legend { padding: 0; margin-bottom: 12px; color: var(--tx-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 38px; padding: 0 15px; border-radius: 4px; font-size: 14px; color: #cfd3d7; box-shadow: inset 0 0 0 1px var(--line-2); transition: background .25s, color .25s, box-shadow .25s; }
+.chip:hover { color: var(--tx); box-shadow: inset 0 0 0 1px rgba(236, 239, 242, .45); }
+.chip[aria-pressed="true"] { background: var(--act); color: #0a0b0c; box-shadow: none; }
+.brief__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fld { display: grid; gap: 8px; min-width: 0; }
+.fld .lab { color: var(--tx-2); }
+.fld input, .fld select, .fld textarea { width: 100%; min-width: 0; height: 48px; padding: 0 14px; border: 0; border-radius: 4px; background: rgba(236, 239, 242, .05);
+  box-shadow: inset 0 0 0 1px var(--line); color: var(--tx); font: inherit; font-size: 15px; transition: box-shadow .25s, background .25s; }
+.fld textarea { height: auto; min-height: 96px; padding: 12px 14px; resize: vertical; line-height: 1.5; }
+.fld select { appearance: none; -webkit-appearance: none; padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239aa0a6' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px; }
+.fld select option { background: #16181a; color: var(--tx); }
+.fld input::placeholder, .fld textarea::placeholder { color: var(--tx-3); }
+.fld input:focus, .fld select:focus, .fld textarea:focus { outline: 0; background: rgba(236, 239, 242, .08); box-shadow: inset 0 0 0 1px rgba(236, 239, 242, .55); }
+.fld [aria-invalid="true"] { box-shadow: inset 0 0 0 1px #e8a3a3; }
+.brief__foot { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding-top: 4px; }
+.brief__foot .lab { color: var(--tx-3); }
+/* état de l'envoi (messagerie qui s'ouvre, erreur) : texte seul, aucune couleur ; bouton grisé pendant l'envoi */
+.brief__etat { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--tx-2); }
+.brief__etat[hidden] { display: none; }
+.brief__etat[data-sorte="erreur"] { color: var(--tx); padding-left: 12px; box-shadow: inset 2px 0 0 var(--tx); }
+.brief__etat a { color: var(--tx); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.brief button[type=submit][disabled] { opacity: .6; cursor: progress; }
+.brief__ok { display: grid; gap: 14px; align-content: center; justify-items: start; min-height: 360px; padding: clamp(24px, 3vw, 36px); border-radius: 8px;
+  background: rgba(12, 13, 15, .58); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px var(--line-2); }
+.brief__ok[hidden] { display: none; }
+.brief__ok .d3 { margin: 0; }
+
+/* — Pied de page minimal — */
+.ft--min { padding-top: 88px; }
+.ftm { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 40px; align-items: start; padding-bottom: 56px; }
+.ftm__brand { display: grid; gap: 18px; justify-items: start; }
+.ftm__brand .p { color: var(--tx-2); max-width: 22em; }
+.ftm__nav { display: grid; gap: 10px; font-size: 15.5px; }
+.ftm__nav a { color: #c9cdd1; transition: color .3s; width: max-content; }
+.ftm__nav a:hover { color: var(--tx); }
+.ftm__c { display: grid; gap: 10px; justify-items: start; }
+.ftm__mail { font-size: 22px; letter-spacing: -.02em; color: var(--tx); border-bottom: 1px solid var(--line-2); padding-bottom: 4px; transition: border-color .3s; }
+.ftm__mail:hover { border-color: var(--tx); }
+.ftm__c .p { color: var(--tx-2); font-size: 15px; }
+.ft--min .ft__name { margin-top: 24px; color: #111315; }
+.ft--min .ft__bot a { color: inherit; transition: color .3s; }
+.ft--min .ft__bot a:hover { color: var(--tx); }
+
+@media (max-width: 1080px) {
+  .bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 240px; }
+  .bento__i--a { grid-column: 1 / 3; grid-row: span 2; }
+  .bento__i--b, .bento__i--f { grid-column: 1 / 3; grid-row: auto; }
+  .bento__i--c, .bento__i--d, .bento__i--e { grid-column: auto; grid-row: auto; }
+  .cta--brief .cta__in { grid-template-columns: 1fr; }
+  .ftm { grid-template-columns: 1fr 1fr; }
+  .ftm__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .marq__row img { --cap: 16px; }
+  .bento { grid-template-columns: 1fr; grid-auto-rows: 260px; }
+  .bento__i--a, .bento__i--b, .bento__i--c, .bento__i--d, .bento__i--e, .bento__i--f { grid-column: 1; grid-row: auto; }
+  .bento__i--a { grid-row: span 1; height: 340px; }
+  .brief__row { grid-template-columns: 1fr; }
+  .cta--brief { padding-top: 110px; }
+  .ftm { grid-template-columns: 1fr; gap: 28px; }
+}
+
+.brief[hidden] { display: none; }
+
+/* le brief l'emporte sur les règles du formulaire d'origine (.cta form / .cta input, en ligne) */
+.cta--brief form.brief { display: grid; width: auto; margin: 0; padding: clamp(24px, 3vw, 36px); gap: 22px; }
+.cta--brief form.brief[hidden] { display: none; }
+.cta--brief .fld input, .cta--brief .fld select, .cta--brief .fld textarea { flex: none; height: 48px; padding: 0 14px; background-color: rgba(236, 239, 242, .05); }
+.cta--brief .fld select { padding-right: 38px; }
+.cta--brief .fld textarea { height: auto; min-height: 96px; padding: 12px 14px; }
+.cta--brief .fld input:focus, .cta--brief .fld select:focus, .cta--brief .fld textarea:focus { background-color: rgba(236, 239, 242, .08); }
+.cta--brief .ln { white-space: nowrap; }
+.tag span { white-space: nowrap; }
+@media (max-width: 860px) { .hero .tag::after { width: 28px; } .hero .tag { gap: 12px; } }
+/* titre des marques centré, sans chiffres */
+.clients--luxe .clients__top { justify-content: center; text-align: center; }
+/* sur-titres sans animation : texte et filet visibles d'emblée */
+.js .tag:not(.is-in) span { opacity: 1; }
+.js .tag:not(.is-in)::after, .tag::after { transform: none; transition: none; }
+/* chiffre clé des slides : la phrase est centrée sur la hauteur du chiffre (elle pendait sous la ligne de base) */
+.cap__data { align-items: center; }
+.cap__data .n { flex: none; }
+.cap__data .p { margin: 0; }
+/* projets : photos en noir et blanc, la couleur revient au survol */
+.bento__i img { filter: grayscale(1) contrast(1.04); transition: transform 1.4s var(--ease), filter .7s ease; }
+.bento__i:hover img, .bento__i:focus-visible img { filter: grayscale(0) contrast(1); }
+@media (hover: none) { .bento__i img { filter: grayscale(.85) contrast(1.03); } }
+
+/* ===== Option « page claire après le film » : <html data-page="claire"> (suite du bloc de site.css) ===== */
+/* sur-titres numérotés : pas de pastille de fond (le ::before porte le numéro) */
+[data-page="claire"] :is(.sec, .cta) .tag::before { background: none; }
+/* logos des clients (SVG blancs) en foncé */
+[data-page="claire"] .marq__row img { filter: invert(.89); }
+/* projets : photos toujours en noir et blanc (couleur au survol) ; légendes claires sur le dégradé sombre du bas */
+[data-page="claire"] .bento__i { background: #e8e8ed; color: #f5f5f7; }
+/* brief : panneau en verre dépoli clair */
+[data-page="claire"] .brief, [data-page="claire"] .brief__ok { background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px var(--line), 0 30px 80px rgba(0, 0, 0, .08); }
+[data-page="claire"] .brief__list li, [data-page="claire"] .chip, [data-page="claire"] .ftm__nav a { color: #424245; }
+[data-page="claire"] .ftm__nav a:hover { color: var(--tx); }
+[data-page="claire"] .chip:hover { color: var(--tx); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45); }
+[data-page="claire"] .chip[aria-pressed="true"] { background: #1d1d1f; color: #fff; box-shadow: none; }
+[data-page="claire"] .cta--brief .fld input, [data-page="claire"] .cta--brief .fld select, [data-page="claire"] .cta--brief .fld textarea { background-color: rgba(0, 0, 0, .035); }
+[data-page="claire"] .cta--brief .fld input:focus, [data-page="claire"] .cta--brief .fld select:focus, [data-page="claire"] .cta--brief .fld textarea:focus { background-color: rgba(0, 0, 0, .05); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5); }
+[data-page="claire"] .fld select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236e6e73' stroke-width='1.4'/%3E%3C/svg%3E"); }
+[data-page="claire"] .fld select option { background: #fff; color: #1d1d1f; }
+[data-page="claire"] .fld [aria-invalid="true"] { box-shadow: inset 0 0 0 1px #c4314b; }

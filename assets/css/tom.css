@@ -179,7 +179,6 @@ body.past-film .city__veil { background: linear-gradient(180deg, rgba(11, 11, 16
   .lg { margin-left: 0; } .lg button { min-width: 34px; height: 28px; font-size: 12px; }
   .hdr__r { gap: 5px; }
 }
-@media (max-width: 400px) { .brand--txt { font-size: 0; } .brand--txt::before { content: "TL"; font-size: 17px; } }
 
 /* accueil : le nom en très grand, comme sur l'ancien site */
 .hero--nm .hero__bl { align-self: center; grid-row: 2 / 4; max-width: 980px; }

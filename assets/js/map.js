@@ -324,8 +324,15 @@ function start() {
     renderer.render(scene, camera);
     // étiquettes projetées
     const w = pin.clientWidth, h = pin.clientHeight, v = new THREE.Vector3();
+    const shown = [];
     LBL.forEach((o) => { v.copy(o.v).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; const far = o.k === 'pin' ? 14 : (o.k === 'river' || o.k === 'sm' ? 9 : 1e9), dd = camera.position.distanceTo(o.v); const a = vis ? clamp((Dc - o.d[0] + 2) / 4) * clamp((o.d[1] - Dc) / 6) * clamp((far - dd) / 3) : 0;
-      o.el.style.opacity = a.toFixed(2); if (a > 0) o.el.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px) translate(-50%, -100%)`; });
+      o.a = a; if (a > 0) { o.sx = (v.x + 1) / 2 * w; o.sy = (1 - v.y) / 2 * h; o.ow = o.el.offsetWidth || 80; o.oh = o.el.offsetHeight || 20; shown.push(o); } else o.el.style.opacity = '0'; });
+    // étiquettes qui se chevauchent (ex. IUT et INSEEC, très proches sur téléphone) : on les met côte à côte
+    shown.sort((p, q) => (p.k === 'pin' ? 0 : 1) - (q.k === 'pin' ? 0 : 1) || p.sy - q.sy);
+    for (let i = 0; i < shown.length; i++) { const o = shown[i];
+      for (let j = 0; j < i; j++) { const q = shown[j]; if (Math.abs(o.sx - q.sx) < (o.ow + q.ow) / 2 + 6 && Math.abs(o.sy - q.sy) < (o.oh + q.oh) / 2 + 4) {
+        if (o.k === 'pin' && q.k === 'pin') { const dir = o.sx >= q.sx ? 1 : -1; o.sx = q.sx + dir * ((o.ow + q.ow) / 2 + 8); o.sx = Math.min(w - o.ow / 2 - 8, Math.max(o.ow / 2 + 8, o.sx)); if (Math.abs(o.sx - q.sx) < (o.ow + q.ow) / 2 + 6) o.sy = q.sy - (o.oh + q.oh) / 2 - 6; } else { o.a = 0; break; } } } }
+    shown.forEach((o) => { o.el.style.opacity = o.a.toFixed(2); if (o.a > 0) o.el.style.transform = `translate(${o.sx.toFixed(1)}px, ${o.sy.toFixed(1)}px) translate(-50%, -100%)`; });
   }
   requestAnimationFrame(frame);
 }

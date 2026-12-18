@@ -36,7 +36,7 @@
   /* Menu mobile */
   const mb = $('.hdr__menu');
   if (mb) {
-    const setMenu = (o) => { document.body.classList.toggle('menu-open', o); mb.setAttribute('aria-expanded', String(o)); mb.textContent = o ? 'Fermer' : 'Menu'; };
+    const setMenu = (o) => { document.body.classList.toggle('menu-open', o); mb.setAttribute('aria-expanded', String(o)); };
     mb.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
     $$('#mnav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
     addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });

@@ -7,7 +7,7 @@
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-up'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('[data-rise]').forEach((el) => { const sib = [...el.parentElement.children].filter((c) => c.hasAttribute('data-rise')); el.style.setProperty('--d', (sib.indexOf(el) % 8) * 0.08 + 's'); io.observe(el); });
   // chiffres qui se comptent (déclenchés par le défilement, finissent seuls)
-  const fmt = (v, dec) => v.toFixed(dec).replace('.', ',');
+  const fmt = (v, dec) => { const t = v.toFixed(dec); return document.documentElement.lang === 'en' ? t : t.replace('.', ','); };
   const cio = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return; cio.unobserve(e.target);
     const el = e.target.querySelector('b'), to = parseFloat(e.target.dataset.compte.replace(',', '.')), dec = (e.target.dataset.compte.split(',')[1] || '').length;
@@ -17,6 +17,7 @@
     requestAnimationFrame(step);
   }), { threshold: .4 });
   $$('[data-compte]').forEach((el) => cio.observe(el));
+  addEventListener('tl-lang', () => $$('[data-compte]').forEach((e) => { const b = e.querySelector('b'); if (b && b.textContent !== '0') b.textContent = fmt(parseFloat(e.dataset.compte.replace(',', '.')), (e.dataset.compte.split(',')[1] || '').length); }));
   // cartes en verre : reflet + bascule 3D au survol (pointeur fin uniquement)
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     $$('.glass-c').forEach((c) => {

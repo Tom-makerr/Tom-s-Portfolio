@@ -68,8 +68,9 @@ async function start() {
     g.fillStyle = l; g.fillRect(0, 0, 512, 256); }
   const envTex = new THREE.CanvasTexture(envCv); envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.colorSpace = THREE.SRGBColorSpace;
   const pmrem = new THREE.PMREMGenerator(renderer); const env = pmrem.fromEquirectangular(envTex).texture;
-  const glow = (c = 0xffffff, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, fog: false, depthWrite: false });
-  const glass = (o = .55) => new THREE.MeshPhysicalMaterial({ color: 0x1a1d24, roughness: .08, metalness: .15, transparent: true, opacity: o, envMap: env, envMapIntensity: 1.6, clearcoat: 1 });
+  const glows = [], glasses = [];
+  const glow = (c = 0xffffff, o = 1) => { const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, fog: false, depthWrite: false }); m.userData.c0 = c; glows.push(m); return m; };
+  const glass = (o = .55) => { const m = new THREE.MeshPhysicalMaterial({ color: 0x1a1d24, roughness: .08, metalness: .15, transparent: true, opacity: o, envMap: env, envMapIntensity: 1.6, clearcoat: 1 }); glasses.push(m); return m; };
   const edgeMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, fog: false });
   const eo = (t) => { t = Math.min(1, Math.max(0, t)); return 1 - Math.pow(1 - t, 3); };
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -155,6 +156,17 @@ async function start() {
       gem.rotation.y = gemE.rotation.y = t * .6;
     } };
   }
+  // thème clair : fond ivoire, ville teintée de vert (comme l'ancien site), objets lumineux en vert
+  model.traverse((o) => { if (o.isMesh && o.material && o.material.color) { if (!o.material.userData.c0) o.material.userData.c0 = o.material.color.clone(); } });
+  const IVORY = new THREE.Color(0xF7F6EF), GREEN = new THREE.Color(0x3F6B12);
+  function applyTheme() {
+    const light = document.documentElement.dataset.theme === 'light';
+    scene.background = light ? IVORY : bg; scene.fog.color.copy(light ? IVORY : bg);
+    model.traverse((o) => { const m = o.isMesh && o.material; if (m && m.userData.c0) { m.color.copy(m.userData.c0); if (light) m.color.lerp(GREEN, .55); } });
+    glows.forEach((m) => m.color.set(light ? (m.userData.c0 === 0xffffff ? 0x3F6B12 : 0x8bb33a) : m.userData.c0));
+    edgeMat.color.set(light ? 0x2f520c : 0xffffff);
+    glasses.forEach((m) => m.color.set(light ? 0xf4f6ee : 0x1a1d24));
+  }
   const builders = { flux: makeFlux, colis: makeBoxes, data: makeChart, lean: makeCycle };
   const anchors = [...document.querySelectorAll('[data-obj]')];
   anchors.forEach((el) => { const b = builders[el.dataset.obj]; if (!b) return; const o = b(); o.el = el; o.outer = new THREE.Group(); o.outer.add(o.g); scene.add(o.outer); chapters.push(o); });
@@ -178,6 +190,7 @@ async function start() {
   setSize(); addEventListener('resize', setSize, { passive: true });
   new ResizeObserver(() => measure()).observe(document.body);
 
+  applyTheme(); addEventListener('tl-theme', applyTheme);
   wrap.classList.add('is-on'); if (loaderTxt) loaderTxt.parentElement.hidden = true;
   let camP = reduce ? 0 : scrollY / docH, last = performance.now(), T = 0;
   const pos = new THREE.Vector3(), look = new THREE.Vector3();
@@ -193,7 +206,7 @@ async function start() {
     pulses.forEach((q) => { const u = ((q.o + T * q.v) % 1) * roadPts.length, i = Math.floor(u) % roadPts.length; q.m.position.lerpVectors(roadPts[i], roadPts[(i + 1) % roadPts.length], u - Math.floor(u)); });
     chapters.forEach((o) => { const k = reduce ? 1 : clamp((camP - o.p0) / Math.max(1e-4, o.p1 - o.p0)); const vis = camP > o.p0 - .02 && camP < o.p1 + .08;
       o.outer.visible = vis; if (vis) { o.update(k, T); } });
-    renderer.render(scene, camera);
+    if (!window.__cityHold) renderer.render(scene, camera);
   }
   requestAnimationFrame(tick);
 }

@@ -26,8 +26,9 @@
   const btn = $('button[type=submit]', form), btxt = $('[data-btxt]', form), etat = $('[data-etat]', form);
   const texteBouton = btxt.textContent;
   const adresse = () => form.dataset.email || ($('a[href^="mailto:"]') || { href: 'mailto:' }).href.slice(7).split('?')[0];
+  const EN = () => document.documentElement.lang === 'en';
   const dire = (html, sorte) => { etat.innerHTML = html; etat.dataset.sorte = sorte || ''; etat.hidden = !html; };
-  const bouton = (occupe) => { btn.disabled = occupe; btn.setAttribute('aria-busy', String(occupe)); btxt.textContent = occupe ? 'Envoi…' : texteBouton; };
+  const bouton = (occupe) => { btn.disabled = occupe; btn.setAttribute('aria-busy', String(occupe)); btxt.textContent = occupe ? (EN() ? 'Sending…' : 'Envoi…') : btxt.textContent; };
   // les champs envoyés : [libellé, nom, valeur] (choix des pastilles compris)
   const champs = () => {
     const l = $$('fieldset', form).map((fs) => [$('legend', fs).textContent.trim(), $('.chips', fs).dataset.nom || 'choix',
@@ -52,9 +53,9 @@
     const objet = `${form.dataset.objet || 'Demande depuis le site'}${nom ? ' — ' + nom : ''}`;
     if (!form.dataset.envoi) {
       // sans adresse d'envoi : e-mail prérempli dans la messagerie de l'internaute
-      const corps = l.filter((c) => c[2]).map((c) => `${c[0]} : ${c[2]}`).join('\r\n');
+      const corps = l.filter((c) => c[2]).map((c) => `${c[0]}${EN() ? ':' : ' :'} ${c[2]}`).join('\r\n');
       const lien = `mailto:${mail}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`;
-      dire(`Votre messagerie s'ouvre avec votre demande… Rien ne s'ouvre ? Écrivez à <a href="${lien}">${mail}</a>.`, 'messagerie');
+      dire(EN() ? `Your email app is opening with your message… Nothing opened? Write to <a href="${lien}">${mail}</a>.` : `Votre messagerie s'ouvre avec votre demande… Rien ne s'ouvre ? Écrivez à <a href="${lien}">${mail}</a>.`, 'messagerie');
       const a = document.createElement('a'); a.href = lien; a.hidden = true; document.body.appendChild(a); a.click(); a.remove();
       return;
     }
@@ -69,7 +70,7 @@
       form.hidden = true; const ok = $('.brief__ok'); ok.hidden = false; ok.focus();
     } catch (err) {
       bouton(false);
-      dire(`L'envoi n'a pas abouti. Réessayez dans un instant, ou écrivez à <a href="mailto:${mail}">${mail}</a>.`, 'erreur');
+      dire(EN() ? `Sending failed. Try again in a moment, or write to <a href="mailto:${mail}">${mail}</a>.` : `L'envoi n'a pas abouti. Réessayez dans un instant, ou écrivez à <a href="mailto:${mail}">${mail}</a>.`, 'erreur');
     }
   });
 })();

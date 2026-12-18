@@ -312,3 +312,7 @@ html:not(.js) .emap { height: auto; }
 [data-theme="light"] .ftm__nav a:hover { color: var(--tx); }
 [data-theme="light"] .fld select option { background: #fff; }
 [data-theme="light"] .chip[aria-pressed="true"] { color: #fff; }
+
+/* téléphone : la scène garde la hauteur maximale de l'écran, la barre d'adresse ne la redimensionne plus */
+.city { bottom: auto; height: 100vh; height: 100lvh; }
+body.past-film .film__bands .band__pin { opacity: 0 !important; visibility: hidden; }

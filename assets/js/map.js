@@ -230,9 +230,9 @@ function start() {
 
   // ---- étiquettes ----
   const LBL = [
-    { t: 'INSEEC MSc', at: STOP.msc, y: 1.55, d: [0, 16], k: 'pin' },
-    { t: 'IUT Bordeaux Bastide', at: STOP.but, y: 1.55, d: [0, 16], k: 'pin' },
-    { t: { fr: 'Lycée Gaston Fébus', en: 'Gaston Fébus High School' }, at: STOP.bac, y: 1.55, d: [0, 16], k: 'pin' },
+    { t: 'INSEEC MSc', at: STOP.msc, y: 1.55, d: [0, 16], k: 'pin', s: 0 },
+    { t: 'IUT Bordeaux Bastide', at: STOP.but, y: 1.55, d: [0, 16], k: 'pin', s: 1 },
+    { t: { fr: 'Lycée Gaston Fébus', en: 'Gaston Fébus High School' }, at: STOP.bac, y: 1.55, d: [0, 16], k: 'pin', s: 2 },
     { t: 'Garonne', at: [44.8485, -0.5662], y: .1, d: [0, 12], k: 'river' },
     { t: { fr: 'Pont de pierre', en: 'Pont de pierre bridge' }, at: [44.8370, -0.5645], y: .1, d: [0, 9], k: 'sm' },
     { t: 'Gave de Pau', at: [43.4825, -0.758], y: .1, d: [0, 12], k: 'river' },
@@ -296,16 +296,16 @@ function start() {
     setStep(pS < .22 ? 0 : (pS < .8 ? 1 : 2));
     kS += (k - kS) * (reduce ? 1 : 1 - Math.pow(.84, dt * 60));
     const intro = ss(kS); pin.style.opacity = clamp(kS * 1.5 - .1).toFixed(3); sec.classList.toggle('emap--in', kS > .72);
-    // caméra basse (plus basse qu'au début, sans aller au ras de la route), en contre-plongée, qui suit le trajet de dos et tourne doucement au fil du défilement
-    const tv = clamp((pS - .42) / .44), tEnd = ss((pS - .82) / .18), D0 = mobile ? 6.6 : 4.8;
-    const D = pS < .42 ? D0 : (pS < .86 ? lerp(D0, mobile ? 8 : 6.5, ss(tv)) + (mobile ? 30 : 26) * Math.sin(Math.PI * ss(tv)) : (mobile ? 8 : 6.5));
+    // vue de haut, en plongée, qui suit le trajet, qui suit le trajet de dos et tourne doucement au fil du défilement
+    const tv = clamp((pS - .42) / .44), tEnd = ss((pS - .82) / .18), D0 = mobile ? 10 : 7.5;
+    const D = pS < .42 ? D0 : (pS < .86 ? lerp(D0, mobile ? 11 : 8.5, ss(tv)) + (mobile ? 34 : 30) * Math.sin(Math.PI * ss(tv)) : (mobile ? 11 : 8.5));
     route.getPointAt(u, tgt); route.getPointAt(Math.min(1, u + .014), ahead); route.getPointAt(Math.max(0, u - .006), behind);
     fwdT.subVectors(ahead, behind).setY(0); if (fwdT.lengthSq() < 1e-6) fwdT.copy(fwd); fwdT.normalize().lerp(SOUTH, tEnd).normalize();
     fwd.lerp(fwdT, 1 - Math.pow(.93, dt * 60)).normalize();
-    const az = .55 * Math.sin(pS * Math.PI * 3.2) - .35 * tEnd, el = lerp(.2, .12, tEnd) + .07 * Math.sin(Math.PI * ss(tv));
+    const az = .55 * Math.sin(pS * Math.PI * 3.2) - .35 * tEnd, el = lerp(.95, .8, tEnd) + .2 * Math.sin(Math.PI * ss(tv));
     back.copy(fwd).negate().applyAxisAngle(THREE.Object3D.DEFAULT_UP, az);
     camPos.copy(tgt).addScaledVector(back, D * Math.cos(el)); camPos.y = tgt.y + D * Math.sin(el);
-    look.copy(tgt).addScaledVector(fwd, D * (.35 + .5 * tEnd)); look.y = tgt.y + D * (.05 + .1 * tEnd);
+    look.copy(tgt).addScaledVector(fwd, D * (.12 + .2 * tEnd)); look.y = tgt.y;
     // intro : on descend du ciel au-dessus de la Gironde jusqu'au quai de l'INSEEC
     if (intro < 1) { sky.set(tgt.x - 18, tgt.y + 140, tgt.z - 70); camPos.lerpVectors(sky, camPos, intro); look.lerp(tgt, 1 - intro); }
     camera.position.copy(camPos); camera.lookAt(look);
@@ -326,7 +326,7 @@ function start() {
     const w = pin.clientWidth, h = pin.clientHeight, v = new THREE.Vector3();
     const shown = [];
     LBL.forEach((o) => { v.copy(o.v).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; const far = o.k === 'pin' ? 14 : (o.k === 'river' || o.k === 'sm' ? 9 : 1e9), dd = camera.position.distanceTo(o.v); const a = vis ? clamp((Dc - o.d[0] + 2) / 4) * clamp((o.d[1] - Dc) / 6) * clamp((far - dd) / 3) : 0;
-      o.a = a; if (a > 0) { o.sx = (v.x + 1) / 2 * w; o.sy = (1 - v.y) / 2 * h; o.ow = o.el.offsetWidth || 80; o.oh = o.el.offsetHeight || 20; shown.push(o); } else o.el.style.opacity = '0'; });
+      o.a = (o.k === 'pin' && o.s !== step) ? 0 : a; if (o.a > 0) { o.sx = (v.x + 1) / 2 * w; o.sy = (1 - v.y) / 2 * h; o.ow = o.el.offsetWidth || 80; o.oh = o.el.offsetHeight || 20; shown.push(o); } else o.el.style.opacity = '0'; });
     // étiquettes qui se chevauchent (ex. IUT et INSEEC, très proches sur téléphone) : on les met côte à côte
     shown.sort((p, q) => (p.k === 'pin' ? 0 : 1) - (q.k === 'pin' ? 0 : 1) || p.sy - q.sy);
     for (let i = 0; i < shown.length; i++) { const o = shown[i];

@@ -10,13 +10,14 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const V = window.FILM_MARQUE || {};
   // rotation du logo (en degrés) au début et à la fin de chaque chapitre — mêmes valeurs que les images clés 3D
-  const YAW = [[-30, -15], [-15, 0], [0, 7.5], [7.5, 15], [15, 30]];
+  // le film ne garde que l'accueil : les chapitres sont passés dans le scroll distortion (scroll-distortion.js)
+  const YAW = [[-30, -15], [-15, 0], [0, 7.5], [7.5, 15], [15, 30]].slice(0, Math.max(1, root.querySelectorAll('[data-scrub-band]').length));
   const chapters = YAW.map((_, i) => ({ clip: V.clips ? V.clips[i] : null, mobileClip: V.mobile ? V.mobile[i] : null, remap: V.remap ? V.remap[i] : null }));
   // hauteur de chaque chapitre proportionnelle au mouvement de son plan (même vitesse visuelle partout), bornée pour la lecture
   if (V.motion) {
     const bands = [...root.querySelectorAll('[data-scrub-band]')];
     const mv = V.motion.slice(1), mean = mv.reduce((a, b) => a + b, 0) / mv.length;
-    mv.forEach((m, k) => { const h = Math.round(Math.min(250, Math.max(170, 200 * m / mean))); bands[k + 1].style.height = h + 'vh'; });
+    mv.forEach((m, k) => { const h = Math.round(Math.min(250, Math.max(170, 200 * m / mean))); if (bands[k + 1]) bands[k + 1].style.height = h + 'vh'; });
   }
 
   // Ambiances : ?fond=N remplace le plan 1 par une image fixe (aucune vidéo) ; ?fond=0 ou rien = film de base.

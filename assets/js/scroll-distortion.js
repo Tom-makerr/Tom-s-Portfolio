@@ -1,4 +1,4 @@
-/* Scroll distortion : trois images plein écran qui se remplacent au défilement par une déformation (carte de bruit)
+/* Scroll distortion : juste après l'accueil, les quatre piliers (Supply Chain, Achats, Data, Lean). Quatre images plein écran qui se remplacent au défilement par une déformation (carte de bruit)
    et un décalage RVB, avec un mot géant par image. Réglages repris de l'effet demandé :
    strength 0.8, rgbShift 0.05, scale 0.15, transition 0.8 s en power3.inOut. Tout est en local. */
 import * as THREE from 'three';
@@ -16,10 +16,10 @@ function start() {
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const load = (src) => new Promise((res) => new THREE.TextureLoader().load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; res(t); }, undefined, () => res(null)));
   const U = { t1: { value: null }, t2: { value: null }, disp: { value: null }, p: { value: 0 }, vel: { value: 0 }, time: { value: 0 },
-    strength: { value: CFG.strength }, rgb: { value: CFG.rgbShift }, scale: { value: CFG.scale }, res: { value: new THREE.Vector2(1, 1) }, ir: { value: new THREE.Vector2(1600, 1000) } };
+    strength: { value: CFG.strength }, rgb: { value: CFG.rgbShift }, scale: { value: CFG.scale }, res: { value: new THREE.Vector2(1, 1) }, lt: { value: 0 }, ir: { value: new THREE.Vector2(1600, 1000) } };
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `precision highp float; varying vec2 vUv;
-      uniform sampler2D t1, t2, disp; uniform float p, vel, time, strength, rgb, scale; uniform vec2 res, ir;
+      uniform sampler2D t1, t2, disp; uniform float p, vel, time, strength, rgb, scale, lt; uniform vec2 res, ir;
       vec2 cover(vec2 uv) { vec2 s = res / ir; float k = max(s.x, s.y); vec2 sz = ir * k; return (uv * res + (sz - res) * .5) / sz; }
       vec3 grab(sampler2D t, vec2 uv, float sh) { uv = cover(clamp(uv, 0., 1.)); return vec3(texture2D(t, uv + vec2(sh, 0.)).r, texture2D(t, uv).g, texture2D(t, uv - vec2(sh, 0.)).b); }
       void main() {
@@ -33,14 +33,22 @@ function start() {
         float sh = rgb * sin(3.14159 * p) * (.6 + d) + abs(vel) * rgb * .6;
         vec3 c = mix(grab(t1, uv1, sh), grab(t2, uv2, sh), smoothstep(.0, 1., p));
         float v = smoothstep(1.25, .35, length(vUv - .5) * 1.6);
-        gl_FragColor = vec4(c * mix(.55, 1., v), 1.);
+        gl_FragColor = vec4(mix(mix(c * .55, c, v), mix(vec3(1.), c, v), lt), 1.);
       }` });
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
   const size = () => { const w = pin.clientWidth, h = pin.clientHeight; renderer.setSize(w, h, false); U.res.value.set(w, h); };
   size(); addEventListener('resize', size, { passive: true });
 
-  let texs = [], cur = 0, want = 0, busy = false, inView = false, dirty = true, lastY = scrollY, velS = 0;
+  const light = () => document.documentElement.dataset.theme === 'light';
+  let sets = { d: null, l: null }, texs = [], cur = 0, want = 0, busy = false, inView = false, dirty = true, lastY = scrollY, velS = 0;
+  const navBtns = [...document.querySelectorAll('[data-sd-nav] button')];
   const label = (i) => { slides.forEach((s, j) => { s.classList.toggle('is-on', j === i); s.classList.toggle('is-past', j < i); }); if (count) count.textContent = String(i + 1).padStart(2, '0'); };
+  // menu du haut : « Tom » = l'accueil, puis un bouton par pilier
+  const spanOf = () => { const r = sec.getBoundingClientRect(); return { top: r.top + scrollY, span: Math.max(1, r.height - innerHeight) }; };
+  navBtns.forEach((b, i) => b.addEventListener('click', () => { const { top, span } = spanOf();
+    scrollTo({ top: i === 0 ? 0 : top + span * ((i - 1 + .35) / slides.length), behavior: reduce ? 'auto' : 'smooth' }); }));
+  const setNav = (i) => navBtns.forEach((b, j) => (j === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+  const bar = sec.querySelector('.sdist__bar i');
   function go() {
     if (busy || want === cur || !texs[want]) return;
     busy = true; const to = want; U.t1.value = texs[cur]; U.t2.value = texs[to]; U.p.value = 0; label(to);
@@ -53,11 +61,18 @@ function start() {
     inView = r.top < vh && r.bottom > 0;
     const p = Math.min(.999, Math.max(0, -r.top / span));
     want = Math.min(slides.length - 1, Math.floor(p * slides.length)); go();
+    if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    setNav(r.top > vh * .3 ? 0 : (r.bottom < vh * .5 ? -1 : want + 1));
   }
   addEventListener('scroll', onScroll, { passive: true });
 
-  Promise.all([...slides.map((s) => load(s.dataset.src)), load(sec.dataset.disp)]).then((arr) => {
-    U.disp.value = arr.pop(); texs = arr; if (!texs[0]) throw new Error('images');
+  const loadSet = (k) => Promise.all(slides.map((s) => load(s.dataset['src' + (k === 'd' ? 'D' : 'L')])));
+  const useSet = () => { const k = light() ? 'l' : 'd'; U.lt.value = k === 'l' ? 1 : 0; if (!sets[k]) return; texs = sets[k]; U.t1.value = texs[cur]; U.t2.value = texs[want] || texs[cur]; dirty = true; };
+  addEventListener('tl-theme', () => { const k = light() ? 'l' : 'd'; if (sets[k]) useSet(); else loadSet(k).then((a) => { sets[k] = a; useSet(); }); });
+  const k0 = light() ? 'l' : 'd';
+  Promise.all([loadSet(k0), load(sec.dataset.disp)]).then(([set, disp]) => {
+    U.disp.value = disp; sets[k0] = texs = set; U.lt.value = k0 === 'l' ? 1 : 0; if (!texs[0]) throw new Error('images');
+    loadSet(k0 === 'd' ? 'l' : 'd').then((a) => { sets[k0 === 'd' ? 'l' : 'd'] = a; });
     U.t1.value = U.t2.value = texs[0]; const im = texs[0].image; if (im) U.ir.value.set(im.width, im.height);
     sec.classList.add('sdist--on'); label(0); onScroll(); dirty = true;
   }).catch((e) => { console.warn('[scroll-distortion]', e); sec.classList.add('sdist--off'); });

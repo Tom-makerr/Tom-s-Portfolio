@@ -629,3 +629,9 @@ html.lenis, html.lenis body { height: auto; }
 [data-theme="light"] .clients::before { background: linear-gradient(to bottom, #f5f5f7 0%, rgba(245, 245, 247, .8) 28%, rgba(245, 245, 247, .35) 62%, rgba(245, 245, 247, 0) 100%); }
 .clients { padding-top: calc(88px + 14vh); }
 .kst--pin { height: calc(var(--n, 4) * 115vh + 100vh); }
+
+/* Logos en couleurs d'origine : une version par thème (couleurs sombres éclaircies en thème sombre), sans filtre */
+img.lg-c { width: auto; filter: none !important; opacity: 1 !important; }
+img.lg-c.lg-l { display: none; }
+[data-theme="light"] img.lg-c.lg-l { display: inline-block; } [data-theme="light"] img.lg-c.lg-d { display: none; }
+.lw.marq__row .lw__t img.lg-c { opacity: 1 !important; }

@@ -49,6 +49,7 @@ function start() {
     scrollTo({ top: i === 0 ? 0 : top + span * ((i - 1 + .35) / slides.length), behavior: reduce ? 'auto' : 'smooth' }); }));
   const setNav = (i) => navBtns.forEach((b, j) => (j === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   const bar = sec.querySelector('.sdist__bar i');
+  const hero = document.querySelector('.hero--nm');
   function go() {
     if (busy || want === cur || !texs[want]) return;
     busy = true; const to = want; U.t1.value = texs[cur]; U.t2.value = texs[to]; U.p.value = 0; label(to);
@@ -62,6 +63,11 @@ function start() {
     const p = Math.min(.999, Math.max(0, -r.top / span));
     want = Math.min(slides.length - 1, Math.floor(p * slides.length)); go();
     if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    // entrée depuis l'accueil : l'image monte en fondu sous un dégradé, les textes n'arrivent qu'une fois l'écran couvert
+    const enter = Math.min(1, Math.max(0, (vh - r.top) / vh));
+    sec.style.setProperty('--enter', (enter * enter).toFixed(3));
+    sec.classList.toggle('sdist--pre', r.top > vh * .35);
+    if (hero) { const o = Math.max(0, 1 - enter * 1.35); hero.style.opacity = o.toFixed(3); hero.style.filter = o < 1 ? `blur(${((1 - o) * 10).toFixed(1)}px)` : ''; hero.style.transform = o < 1 ? `translateY(${(-(1 - o) * 40).toFixed(1)}px)` : ''; }
     setNav(r.top > vh * .3 ? 0 : (r.bottom < vh * .5 ? -1 : want + 1));
   }
   addEventListener('scroll', onScroll, { passive: true });

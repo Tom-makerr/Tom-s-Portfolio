@@ -68,6 +68,8 @@ function start() {
     const top0 = r.top + scrollY, start = Math.max(0, top0 - vh), end = Math.max(start + 1, top0);
     const enter = Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
     sec.style.setProperty('--enter', enter.toFixed(4));
+    // bord supérieur fondu : un long dégradé de transparence qui se resserre jusqu'à disparaître quand la section couvre l'écran
+    sec.style.setProperty('--fade', ((1 - enter) * vh * .75).toFixed(1) + 'px');
     sec.classList.toggle('sdist--pre', enter < .92);
     // l'accueil reste en place et passe derrière le rideau : léger recul, flou 5px, assombri (sans disparaître dans le vide)
     if (hero) { const e = enter; hero.style.opacity = e ? (1 - .55 * e).toFixed(3) : ''; hero.style.filter = e ? `blur(${(5 * e).toFixed(2)}px)` : ''; hero.style.transform = e ? `scale(${(1 - .05 * e).toFixed(4)})` : ''; hero.style.transformOrigin = '50% 30%'; }

@@ -127,7 +127,7 @@
     const onFirstGesture = () => { if (!unlocked) { unlocked = true; segs.forEach((s) => unlockVideo(s.video)); } };
     navButtons.forEach((b, i) => b.addEventListener('click', () => {
       const s = segs[i];
-      scrollTo({ top: top0 + s.start + ((opts.navAt && opts.navAt[i]) ?? 0.15) * (s.end - s.start), behavior: reduce ? 'auto' : 'smooth' });
+      { const y = top0 + s.start + ((opts.navAt && opts.navAt[i]) ?? 0.15) * (s.end - s.start); window.tlScrollTo && !reduce ? tlScrollTo(y) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); }
     }));
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onResize);

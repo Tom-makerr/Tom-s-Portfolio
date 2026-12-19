@@ -46,7 +46,7 @@ function start() {
   // menu du haut : « Tom » = l'accueil, puis un bouton par pilier
   const spanOf = () => { const r = sec.getBoundingClientRect(); return { top: r.top + scrollY, span: Math.max(1, r.height - innerHeight) }; };
   navBtns.forEach((b, i) => b.addEventListener('click', () => { const { top, span } = spanOf();
-    scrollTo({ top: i === 0 ? 0 : top + span * ((i - 1 + .35) / slides.length), behavior: reduce ? 'auto' : 'smooth' }); }));
+    { const y = i === 0 ? 0 : top + span * ((i - 1 + .35) / slides.length); window.tlScrollTo && !reduce ? tlScrollTo(y) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); } }));
   const setNav = (i) => navBtns.forEach((b, j) => (j === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   const bar = sec.querySelector('.sdist__bar i');
   const hero = document.querySelector('.hero--nm');
@@ -67,9 +67,10 @@ function start() {
     // progression liée au scroll réel : 0 au chargement (accueil net), 1 quand la section couvre l'écran
     const top0 = r.top + scrollY, start = Math.max(0, top0 - vh), end = Math.max(start + 1, top0);
     const enter = Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
-    sec.style.setProperty('--enter', (enter * enter).toFixed(3));
-    sec.classList.toggle('sdist--pre', enter < .75);
-    if (hero) { const o = Math.max(0, 1 - Math.max(0, enter - .1) * 1.5); hero.style.opacity = o.toFixed(3); hero.style.filter = o < 1 ? `blur(${((1 - o) * 10).toFixed(1)}px)` : ''; hero.style.transform = o < 1 ? `translateY(${(-(1 - o) * 40).toFixed(1)}px)` : ''; }
+    sec.style.setProperty('--enter', enter.toFixed(4));
+    sec.classList.toggle('sdist--pre', enter < .92);
+    // l'accueil reste en place et passe derrière le rideau : léger recul, flou 5px, assombri (sans disparaître dans le vide)
+    if (hero) { const e = enter; hero.style.opacity = e ? (1 - .55 * e).toFixed(3) : ''; hero.style.filter = e ? `blur(${(5 * e).toFixed(2)}px)` : ''; hero.style.transform = e ? `scale(${(1 - .05 * e).toFixed(4)})` : ''; hero.style.transformOrigin = '50% 30%'; }
     setNav(r.top > vh * .3 ? 0 : (r.bottom < vh * .5 ? -1 : want + 1));
   }
   addEventListener('scroll', onScroll, { passive: true });

@@ -472,9 +472,26 @@ a.oc:hover { background: rgba(255, 255, 255, .05); }
 .sdist::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 55vh; pointer-events: none;
   background: linear-gradient(to bottom, rgba(10, 11, 12, 0) 0%, rgba(10, 11, 12, .55) 45%, #0a0b0c 100%); }
 [data-theme="light"] .sdist::before { background: linear-gradient(to bottom, rgba(245, 245, 247, 0) 0%, rgba(245, 245, 247, .6) 45%, #f5f5f7 100%); }
-.sdist--on .sdist__cv { opacity: var(--enter, 1); transition: none; }
-.sdist--on::before { opacity: var(--enter, 1); }
 .sdist--pre .sdist__s .sdist__w i, .sdist--pre .sdist__s .sdist__b > * { opacity: 0 !important; filter: blur(14px) !important; transform: translateY(.3em) !important; transition-delay: 0s !important; }
 .sdist--pre .sdist__n, .sdist--pre .sdist__bar { opacity: 0; }
 .sdist__n, .sdist__bar { transition: opacity .6s var(--ease); }
 .film { margin-bottom: -75vh; margin-bottom: -75dvh; }
+
+/* Transition « rideau » (inspirée de Motive One) : la section piliers monte par-dessus l'accueil, image pleine,
+   avec un léger décalage de l'image (parallaxe) ; les textes s'écrivent ensuite de gauche à droite. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+.sdist::before { content: none; }
+.sdist { box-shadow: 0 -40px 90px rgba(0, 0, 0, .45); }
+[data-theme="light"] .sdist { box-shadow: 0 -30px 80px rgba(0, 0, 0, .10); }
+.sdist--on .sdist__cv { opacity: 1; transform: translate3d(0, calc((1 - var(--enter, 1)) * -22vh), 0) scale(calc(1.08 - .08 * var(--enter, 1))); transition: none; will-change: transform; }
+.sdist__b > * { opacity: 1; filter: none; transform: none; clip-path: inset(-15% 100% -15% 0); transition: clip-path .7s cubic-bezier(.45, 0, .55, 1); }
+.sdist__s.is-on .sdist__b > * { clip-path: inset(-15% -5% -15% 0); }
+.sdist__s.is-on .sdist__b > :nth-child(1) { transition-delay: .2s; } .sdist__s.is-on .sdist__b > :nth-child(2) { transition-delay: .38s; }
+.sdist__s.is-on .sdist__b > :nth-child(3) { transition-delay: .56s; } .sdist__s.is-on .sdist__b > :nth-child(4) { transition-delay: .74s; }
+.sdist--pre .sdist__s .sdist__b > * { opacity: 1 !important; filter: none !important; transform: none !important; clip-path: inset(-15% 100% -15% 0) !important; }
+.sdist--off .sdist__b > * { clip-path: none; }
+.hero--nm { will-change: filter, transform, opacity; }
+@media (prefers-reduced-motion: reduce) { .sdist__b > * { clip-path: none !important; } }
+.sdist::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; z-index: 5; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); pointer-events: none; }
+[data-theme="light"] .sdist::after { background: linear-gradient(90deg, transparent, rgba(0,0,0,.14), transparent); }

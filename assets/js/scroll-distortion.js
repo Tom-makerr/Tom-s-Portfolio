@@ -64,10 +64,12 @@ function start() {
     want = Math.min(slides.length - 1, Math.floor(p * slides.length)); go();
     if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
     // entrée depuis l'accueil : l'image monte en fondu sous un dégradé, les textes n'arrivent qu'une fois l'écran couvert
-    const enter = Math.min(1, Math.max(0, (vh - r.top) / vh));
+    // progression liée au scroll réel : 0 au chargement (accueil net), 1 quand la section couvre l'écran
+    const top0 = r.top + scrollY, start = Math.max(0, top0 - vh), end = Math.max(start + 1, top0);
+    const enter = Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
     sec.style.setProperty('--enter', (enter * enter).toFixed(3));
-    sec.classList.toggle('sdist--pre', r.top > vh * .35);
-    if (hero) { const o = Math.max(0, 1 - enter * 1.35); hero.style.opacity = o.toFixed(3); hero.style.filter = o < 1 ? `blur(${((1 - o) * 10).toFixed(1)}px)` : ''; hero.style.transform = o < 1 ? `translateY(${(-(1 - o) * 40).toFixed(1)}px)` : ''; }
+    sec.classList.toggle('sdist--pre', enter < .75);
+    if (hero) { const o = Math.max(0, 1 - Math.max(0, enter - .1) * 1.5); hero.style.opacity = o.toFixed(3); hero.style.filter = o < 1 ? `blur(${((1 - o) * 10).toFixed(1)}px)` : ''; hero.style.transform = o < 1 ? `translateY(${(-(1 - o) * 40).toFixed(1)}px)` : ''; }
     setNav(r.top > vh * .3 ? 0 : (r.bottom < vh * .5 ? -1 : want + 1));
   }
   addEventListener('scroll', onScroll, { passive: true });

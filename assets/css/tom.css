@@ -403,3 +403,17 @@ a.oc:hover { background: rgba(255, 255, 255, .05); }
 [data-theme="light"] .hdr__r .lg::before { background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
 [data-theme="light"] .hdr__r .lg button { color: rgba(60, 60, 67, .6); }
 [data-theme="light"] .hdr__r .lg button[aria-pressed="true"] { color: #1d1d1f; }
+
+/* ---- signature du skill : « Labourdette » lettre par lettre, du flou au net depuis le centre, dégradé acier ---- */
+.nm .nm__sp { background: none !important; }
+.nm__sp i { display: inline-block; font-style: normal; background: linear-gradient(180deg, #d9dce2 0%, #a9adb5 55%, #6f747c 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: nmIn 1.5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.35s + var(--k) * .07s); }
+[data-theme="light"] .nm__sp i { background: linear-gradient(180deg, #6e7178 0%, #4a4d53 55%, #2c2e32 100%); -webkit-background-clip: text; background-clip: text; }
+@keyframes nmIn { from { opacity: 0; filter: blur(14px); transform: translateY(.12em) scale(1.06); } to { opacity: 1; filter: blur(0); transform: none; } }
+
+/* ---- compteur de chapitre façon odomètre : le numéro sort par le haut avec un flou ---- */
+.sec .tag::before, .cta .tag::before { display: inline-block; }
+.js .sec .tag:not(.is-in)::before, .js .cta .tag:not(.is-in)::before { opacity: 0; }
+.sec .tag.is-in::before, .cta .tag.is-in::before { animation: odo .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes odo { 0% { opacity: 0; translate: 0 .9em; filter: blur(5px); } 60% { opacity: 1; filter: blur(0); } 100% { opacity: 1; translate: 0 0; filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) { .nm__sp i, .sec .tag.is-in::before, .cta .tag.is-in::before { animation: none; } .js .sec .tag:not(.is-in)::before { opacity: 1; } }

@@ -635,3 +635,26 @@ img.lg-c { width: auto; filter: none !important; opacity: 1 !important; }
 img.lg-c.lg-l { display: none; }
 [data-theme="light"] img.lg-c.lg-l { display: inline-block; } [data-theme="light"] img.lg-c.lg-d { display: none; }
 .lw.marq__row .lw__t img.lg-c { opacity: 1 !important; }
+
+/* === Corrections écrans d'ordinateur peu hauts (≈ 740 px et moins) === */
+/* Piliers : le grand mot reste dans le haut de l'écran, au centre, et ne passe jamais sur les textes du bas */
+@media (min-width: 881px) {
+  .sdist__w { top: calc(var(--hdr, 72px) + 3vh); transform: none; font-size: min(17vw, calc(112vw / var(--n, 6)), 30vh); }
+  .sdist__b { bottom: 72px; width: min(560px, 44vw); gap: 10px; }
+  .sdist__b .d2 { font-size: clamp(26px, min(3vw, 5.2vh), 50px); }
+  .sdist__b > .p { font-size: clamp(14px, min(1.1vw, 2.1vh), 17px); }
+  .sdist__d .n { font-size: clamp(30px, 5vh, 44px); }
+}
+@media (min-width: 881px) and (max-height: 820px) { .sdist__w { font-size: min(17vw, calc(112vw / var(--n, 6)), 25vh); } }
+
+/* Projets : panneau calé sous l'en-tête et centré, colonne de droite plus large, tailles qui suivent la hauteur d'écran */
+.kst--pin .kst__pin { padding-top: calc(var(--hdr, 72px) + 6px); padding-bottom: 12px; }
+.pjm .kst__s { grid-template-columns: .85fr 1.15fr; }
+.kst--pin .kst__l, .kst--pin .kst__r { padding-top: clamp(24px, 5vh, 70px); padding-bottom: clamp(20px, 3.5vh, 40px); }
+.kst--pin .kst__r::before { top: clamp(24px, 5vh, 70px); }
+.kst--pin.pjm .kst__h { font-size: clamp(24px, min(2.5vw, 5vh), 44px); }
+.kst--pin.pjm .pjm__s { font-size: clamp(13.5px, min(1.08vw, 2.15vh), 17.5px); line-height: 1.55; margin-top: clamp(12px, 2.4vh, 28px); }
+.kst--pin.pjm .kst__n > span { font-size: min(clamp(110px, 13vw, 240px), 24vh); }
+.kst--pin.pjm .pjm__lg { margin-top: clamp(16px, 3.5vh, 34px); }
+.kst--pin.pjm .pjm__l { padding-top: clamp(14px, 2.6vh, 28px); }
+.kst--pin .kst__l { min-height: 0; height: 100%; box-sizing: border-box; }

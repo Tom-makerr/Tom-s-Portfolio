@@ -15,8 +15,14 @@
   };
   let io;
   const apply = () => {
-    const m = reduce ? 'static' : desk.matches ? 'pin' : 'flow';
-    if (m === mode) return; mode = m;
+    let m = reduce ? 'static' : desk.matches ? 'pin' : 'flow';
+    if (m === 'pin') { // sécurité : si un panneau ne tient pas en hauteur, on passe en panneaux empilés (jamais de texte coupé)
+      sec.classList.add('kst--pin'); sec.classList.remove('kst--flow');
+      const over = sl.some((s) => [...s.children].some((c) => c.scrollHeight > s.clientHeight + 2));
+      if (over) m = 'flow';
+    }
+    if (m === mode) { sec.classList.toggle('kst--pin', m === 'pin'); sec.classList.toggle('kst--flow', m !== 'pin'); return; }
+    mode = m;
     sec.classList.toggle('kst--pin', m === 'pin'); sec.classList.toggle('kst--flow', m !== 'pin');
     io && io.disconnect();
     if (m === 'pin') { onScroll(); }
@@ -31,4 +37,6 @@
   // Défilement 100 % libre : aucune interception de la molette. Chaque projet occupe une grande hauteur de scroll
   // (voir .kst--pin dans tom.css), pour qu'un geste de trackpad ne fasse pas passer deux projets.
   desk.addEventListener('change', apply); apply();
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { mode = ''; apply(); }, 200); });
+  if (document.fonts) document.fonts.ready.then(() => { mode = ''; apply(); });
 })();

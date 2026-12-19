@@ -85,9 +85,8 @@ async function start() {
   // fil conducteur : une route lumineuse posée sur la chaussée tout le long du survol, des colis lumineux y circulent
   const roadPts = curve.getSpacedPoints(600).slice(0, -1).map((p) => new THREE.Vector3(p.x, p.y - 4.5, p.z));
   const road = new THREE.CatmullRomCurve3(roadPts, true);
-  const roadMesh = new THREE.Mesh(new THREE.TubeGeometry(road, 1200, 0.07, 6, true), glow(0xffffff, .75)); scene.add(roadMesh);
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(road, 1200, 0.3, 6, true), halo(0xffffff, .1)));
-  const PULSES = mobile0 ? 26 : 48;
+  // route lumineuse retirée à la demande (19/12) : seule la courbe sert encore de trajet à la caméra
+  const PULSES = 0;
   const pulses = Array.from({ length: PULSES }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), glow(i % 5 ? 0xffffff : 0xe9edf2, 1)); scene.add(m); return { m, o: i / PULSES, v: .012 + rand() * .01 }; });
 
   // objets des chapitres : construits autour d'un repère local (origine au sol, +x à droite de la caméra, -z devant)

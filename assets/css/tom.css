@@ -613,3 +613,18 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) { .pjm__l { clip-path: none !important; } .pjm__lg { opacity: 1; transform: none; } }
 .kst--pin .kst__s:not(.is-on) .kst__n > span { opacity: 0; transition: transform .6s cubic-bezier(.22, 1, .36, 1), opacity .25s; }
 .kst--pin .kst__s.is-on .kst__n > span { opacity: 1; transition: transform 1s cubic-bezier(.22, 1, .36, 1) .15s, opacity .2s .15s; }
+
+/* Lisibilité des piliers : mot plein (sans fusion avec la ville), textes du bas nets et contrastés */
+.sdist__w { mix-blend-mode: normal; color: var(--tx); }
+[data-theme="light"] .sdist__w { color: #1d1d1f; } :root:not([data-theme="light"]) .sdist__w { color: #f5f5f7; }
+.sdist__b > .p { color: #c7c7cc; } .sdist__d .p { color: #a1a1a6; } .sdist__d .n { color: #f5f5f7; } .sdist__b .d2 { color: #f5f5f7; }
+[data-theme="light"] .sdist__b > .p { color: #424245; } [data-theme="light"] .sdist__d .p { color: #6e6e73; }
+[data-theme="light"] .sdist__d .n, [data-theme="light"] .sdist__b .d2 { color: #1d1d1f; }
+.sdist__txt::before { height: 70%; background: linear-gradient(to top, rgba(10, 11, 12, 1) 0%, rgba(10, 11, 12, .92) 32%, rgba(10, 11, 12, .55) 62%, transparent 100%); }
+[data-theme="light"] .sdist__txt::before { background: linear-gradient(to top, #f5f5f7 0%, rgba(245, 245, 247, .96) 32%, rgba(245, 245, 247, .6) 62%, transparent 100%); }
+
+/* Sortie des piliers fondue : un dégradé du fond des piliers prolonge la section au début de la suivante, sans démarcation */
+.clients::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50vh; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, #0a0b0c 0%, rgba(10, 11, 12, .8) 28%, rgba(10, 11, 12, .35) 62%, rgba(10, 11, 12, 0) 100%); }
+[data-theme="light"] .clients::before { background: linear-gradient(to bottom, #f5f5f7 0%, rgba(245, 245, 247, .8) 28%, rgba(245, 245, 247, .35) 62%, rgba(245, 245, 247, 0) 100%); }
+.clients { padding-top: calc(88px + 14vh); }
